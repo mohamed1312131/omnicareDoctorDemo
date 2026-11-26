@@ -39,7 +39,7 @@ Then in Railway: New Project → Deploy from GitHub repo → pick the repo. In S
 Networking, click **Generate Domain**.
 
 ## What Railway runs (`railway.json`, `nixpacks.toml`)
-- Node 22, `npm ci && npm run build:doctor-demo`, then `npm run start:doctor-demo`.
+- Node 22. Railway runs `npm ci` itself (install step), then `npm run build:doctor-demo`, then `npm run start:doctor-demo`. Do not add `npm ci` to the build command: it fails with `EBUSY … node_modules/.cache`.
 - Health check: `GET /healthz`.
 - `PORT` is provided by Railway.
 
