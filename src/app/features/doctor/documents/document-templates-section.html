@@ -1,0 +1,407 @@
+<section class="documents-page">
+  <p class="oc-sr-only">Gérez les modèles de documents du médecin et les champs positionnés.</p>
+
+  <input
+    id="document-version-input"
+    class="visually-hidden-file"
+    type="file"
+    accept="application/pdf,.pdf"
+    aria-label="Choisir un nouveau PDF pour le modèle sélectionné"
+    (change)="onVersionFile($event)"
+  />
+
+  <div class="documents-actions">
+    <oc-button variant="secondary" leadingIcon="upload" (click)="openWizard(2)"
+      >Téléverser un PDF</oc-button
+    >
+    <oc-button variant="primary" leadingIcon="plus" (click)="openWizard()"
+      >Ajouter un modèle</oc-button
+    >
+  </div>
+
+  <aside class="workflow-callout" aria-labelledby="workflow-title">
+    <span class="workflow-callout__icon"><oc-icon name="info" intent="information" /></span>
+    <div>
+      <h2 id="workflow-title">Comment ça marche ?</h2>
+      <p>
+        Importez votre document PDF habituel, positionnez les champs une seule fois, puis testez le
+        rendu avec des données de démonstration avant d’enregistrer votre modèle.
+      </p>
+    </div>
+    <span
+      class="workflow-callout__steps"
+      aria-label="Étapes : importer, positionner et enregistrer"
+    >
+      <span>1 — Importer</span><span>2 — Positionner</span><span>3 — Enregistrer</span>
+    </span>
+  </aside>
+
+  @if (statusMessage(); as message) {
+    <div class="page-message" role="status">
+      <oc-icon name="info" intent="success" /><span>{{ message }}</span>
+      <button type="button" aria-label="Fermer le message" (click)="dismissStatus()">
+        <oc-icon name="close" />
+      </button>
+    </div>
+  }
+  @if (actionError(); as error) {
+    <div class="page-message page-message--error" role="alert">
+      <oc-icon name="warning" intent="critical" /><span>{{ error }}</span>
+      <button type="button" aria-label="Fermer l’erreur" (click)="dismissActionError()">
+        <oc-icon name="close" />
+      </button>
+    </div>
+  }
+
+  @if (pageState() === 'loading') {
+    <div class="documents-loading" aria-live="polite" aria-busy="true">
+      <section>
+        <oc-skeleton variant="line" /><oc-skeleton variant="block" /><oc-skeleton variant="block" />
+      </section>
+      <section><oc-skeleton variant="line" /><oc-skeleton variant="block" /></section>
+    </div>
+  } @else if (pageState() === 'error') {
+    <section class="documents-state" role="alert">
+      <span><oc-icon name="warning" intent="critical" /></span>
+      <h2>Impossible de charger vos documents</h2>
+      <p>Vos modèles n’ont pas pu être préparés. Aucun document n’a été modifié.</p>
+      <oc-button variant="secondary" leadingIcon="reload" (click)="retry()">Réessayer</oc-button>
+    </section>
+  } @else if (pageState() === 'empty') {
+    <section class="documents-state documents-state--empty">
+      <oc-empty-state
+        icon="requests"
+        title="Aucun modèle configuré"
+        description="Ajoutez votre arrêt de travail habituel. Vous ne devrez positionner les champs qu’une seule fois."
+      >
+        <div class="empty-actions">
+          <oc-button variant="primary" leadingIcon="plus" (click)="openWizard()"
+            >Ajouter mon premier modèle</oc-button
+          >
+          <a href="#workflow-title">Comment ça marche ?</a>
+        </div>
+      </oc-empty-state>
+    </section>
+  } @else {
+    <div class="documents-layout" [class.documents-layout--fullscreen]="previewFullscreen()">
+      <main class="documents-main">
+        <app-settings-card class="templates-gallery-card" title="Mes modèles">
+          <oc-button
+            settingsCardAction
+            variant="secondary"
+            size="small"
+            leadingIcon="plus"
+            (click)="openWizard()"
+            >Ajouter un modèle</oc-button
+          >
+          <ul class="template-gallery" aria-label="Modèles de documents du médecin">
+            @for (template of templates(); track template.id) {
+              <li
+                class="template-card"
+                [class.template-card--selected]="selectedTemplateId() === template.id"
+              >
+                <span class="template-card__tile" aria-hidden="true"><oc-icon name="requests" /></span>
+                <div class="template-card__body">
+                  <button
+                    type="button"
+                    class="template-card__name"
+                    [attr.aria-pressed]="selectedTemplateId() === template.id"
+                    (click)="selectTemplate(template.id)"
+                  >
+                    {{ template.name }}
+                  </button>
+                  <p class="template-card__meta">
+                    {{ typeLabel }} · Version v{{ template.currentVersionNumber }}
+                  </p>
+                  <p class="template-card__meta">Modifié le {{ template.updatedAt | date: 'dd/MM/yyyy' }}</p>
+                  <p class="template-card__file" [title]="template.currentVersion.originalFilename">
+                    {{ template.currentVersion.originalFilename }}
+                  </p>
+                  <div class="template-card__badges">
+                    <oc-status-badge
+                      [status]="statusBadge(template.status)"
+                      [customLabel]="statusLabels[template.status]"
+                    />
+                    @if (template.isDefault) {
+                      <span class="default-badge">Modèle par défaut</span>
+                    }
+                  </div>
+                </div>
+                <div class="template-card__actions">
+                  @if (template.status === 'DRAFT') {
+                    <oc-button
+                      variant="secondary"
+                      size="small"
+                      (click)="openWizard(4, template)"
+                      >Continuer</oc-button
+                    >
+                  } @else if (template.status === 'ACTIVE' && !template.isDefault) {
+                    <oc-button variant="secondary" size="small" (click)="setDefault(template)"
+                      >Définir par défaut</oc-button
+                    >
+                  }
+                  <app-settings-more-menu
+                    [label]="'Actions pour ' + template.name"
+                    [items]="
+                      template.status === 'DRAFT'
+                        ? [
+                            { id: 'preview', label: 'Aperçu' },
+                            { id: 'activate', label: 'Activer' },
+                            { id: 'version', label: 'Nouvelle version PDF' },
+                            { id: 'download', label: 'Télécharger le PDF' },
+                            { id: 'delete', label: 'Supprimer', destructive: true },
+                          ]
+                        : template.status === 'ACTIVE'
+                          ? [
+                              { id: 'preview', label: 'Aperçu' },
+                              { id: 'deactivate', label: 'Désactiver' },
+                              { id: 'version', label: 'Nouvelle version PDF' },
+                              { id: 'download', label: 'Télécharger le PDF' },
+                            ]
+                          : [
+                              { id: 'preview', label: 'Aperçu' },
+                              { id: 'version', label: 'Nouvelle version PDF' },
+                              { id: 'download', label: 'Télécharger le PDF' },
+                              { id: 'delete', label: 'Supprimer', destructive: true },
+                            ]
+                    "
+                    (chosen)="
+                      $event === 'preview'
+                        ? selectTemplate(template.id)
+                        : $event === 'activate'
+                          ? activate(template)
+                          : $event === 'deactivate'
+                            ? requestDeactivate(template)
+                            : $event === 'version'
+                              ? requestNewVersion(template)
+                              : $event === 'download'
+                                ? downloadPdf(template)
+                                : requestDelete(template)
+                    "
+                  />
+                </div>
+              </li>
+            }
+          </ul>
+        </app-settings-card>
+
+        <section class="documents-panel files-panel" aria-labelledby="files-title">
+          <header class="panel-heading">
+            <div>
+              <h2 id="files-title">Mes documents PDF</h2>
+              <p>Vos documents d’origine utilisés comme base pour vos modèles.</p>
+            </div>
+            <oc-button variant="secondary" size="small" leadingIcon="upload" (click)="openWizard(2)"
+              >Téléverser</oc-button
+            >
+          </header>
+          <ul class="file-list">
+            @for (template of templates(); track template.id) {
+              <li>
+                <span class="pdf-file-icon" aria-hidden="true">PDF</span>
+                <span class="file-copy"
+                  ><strong>{{ template.currentVersion.originalFilename }}</strong
+                  ><small
+                    >PDF — {{ formatFileSize(template.currentVersion.sizeBytes) }} — Version v{{
+                      template.currentVersionNumber
+                    }}</small
+                  ></span
+                >
+                <span class="file-usage">1 modèle</span>
+                <div class="file-actions">
+                  <button type="button" class="compact-action" (click)="downloadPdf(template)">
+                    <oc-icon name="requests" />Télécharger
+                  </button>
+                  <button
+                    type="button"
+                    class="compact-action"
+                    (click)="requestNewVersion(template)"
+                  >
+                    <oc-icon name="refresh" />Remplacer
+                  </button>
+                  <button
+                    type="button"
+                    class="row-menu-trigger"
+                    [cdkMenuTriggerFor]="pdfMenu"
+                    [attr.aria-label]="'Actions pour ' + template.currentVersion.originalFilename"
+                  >
+                    <nz-icon nzType="more" aria-hidden="true" />
+                  </button>
+                  <ng-template #pdfMenu>
+                    <div class="action-menu" cdkMenu>
+                      <button
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="downloadPdf(template)"
+                      >
+                        <oc-icon name="requests" />Télécharger l’original
+                      </button>
+                      <button
+                        type="button"
+                        cdkMenuItem
+                        (cdkMenuItemTriggered)="requestNewVersion(template)"
+                      >
+                        <oc-icon name="refresh" />Importer une nouvelle version
+                      </button>
+                    </div>
+                  </ng-template>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      </main>
+
+      <aside class="preview-panel" aria-labelledby="preview-title">
+        <header class="preview-heading">
+          <div>
+            <h2 id="preview-title">Prévisualisation</h2>
+            <p>Rendu du modèle sélectionné</p>
+          </div>
+          <select
+            aria-label="Modèle à prévisualiser"
+            [value]="selectedTemplateId()"
+            (change)="selectTemplateFromEvent($event)"
+          >
+            @for (template of templates(); track template.id) {
+              <option [value]="template.id">{{ template.name }}</option>
+            }
+          </select>
+        </header>
+
+        <oc-tabs label="Mode de prévisualisation" [tabs]="previewTabs" [(selected)]="previewTab" />
+
+        @if (previewPageCount() > 1) {
+          <div class="preview-pager" role="group" aria-label="Navigation dans les pages">
+            <button
+              type="button"
+              aria-label="Page précédente"
+              [disabled]="previewPage() <= 1"
+              (click)="changePreviewPage(-1)"
+            >
+              ‹
+            </button>
+            <output aria-live="polite">Page {{ previewPage() }} sur {{ previewPageCount() }}</output>
+            <button
+              type="button"
+              aria-label="Page suivante"
+              [disabled]="previewPage() >= previewPageCount()"
+              (click)="changePreviewPage(1)"
+            >
+              ›
+            </button>
+          </div>
+        }
+
+        @if (
+          detectionNotices().length > 0 ||
+          unresolvedLabels().length > 0 ||
+          missingRequiredLabels().length > 0
+        ) {
+          <div class="preview-detection" role="status">
+            <strong><oc-icon name="warning" />Détection automatique</strong>
+            @for (notice of detectionNotices(); track notice) {
+              <p>{{ notice }}</p>
+            }
+            @if (unresolvedLabels().length > 0) {
+              <p>Champs non détectés : {{ unresolvedLabels().join(', ') }}.</p>
+            }
+            @if (missingRequiredLabels().length > 0) {
+              <p>Champs obligatoires manquants : {{ missingRequiredLabels().join(', ') }}.</p>
+            }
+          </div>
+        }
+
+        <div class="preview-canvas">
+          @if (pageImageError()) {
+            <div class="preview-error" role="alert">
+              <oc-icon name="warning" intent="critical" />
+              <h3>Impossible d’afficher ce PDF</h3>
+              <p>Le fichier semble indisponible ou endommagé.</p>
+              <oc-button
+                variant="secondary"
+                size="small"
+                leadingIcon="reload"
+                (click)="selectedTemplate() && retryPageImage()"
+                >Réessayer</oc-button
+              >
+            </div>
+          } @else if (pageImageLoading()) {
+            <div class="preview-page-state" role="status" aria-busy="true">
+              <span>Chargement de la page PDF.</span>
+            </div>
+          } @else if (pageImageUrl(); as pageUrl) {
+            <div class="preview-page">
+              <img
+                [src]="pageUrl"
+                [alt]="'Page ' + previewPage() + ' du modèle sélectionné'"
+                (error)="pageImageError.set(true)"
+              />
+              @if (previewTab() === 'fields') {
+                <div class="preview-fields" aria-label="Champs positionnés sur le document">
+                  @for (field of previewFields(); track field.id) {
+                    <span
+                      class="preview-field preview-field--{{ fieldKind(field) }}"
+                      [class.preview-field--required]="isRequired(field)"
+                      [style.left.%]="field.xPercent"
+                      [style.top.%]="field.yPercent"
+                      [style.width.%]="field.widthPercent"
+                      [style.height.%]="field.heightPercent"
+                      [style.font-size.px]="field.fontSize"
+                      [style.text-align]="field.alignment.toLowerCase()"
+                    >
+                      {{ field.label }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <footer class="preview-footer">
+          <span
+            ><strong>{{ selectedTemplate()?.name }}</strong
+            ><small
+              >Version v{{ selectedTemplate()?.currentVersionNumber }} — Papier original
+              conservé</small
+            ></span
+          >
+          <button type="button" (click)="previewFullscreen.set(!previewFullscreen())">
+            <oc-icon [name]="previewFullscreen() ? 'close' : 'external'" />{{
+              previewFullscreen() ? 'Réduire' : 'Plein écran'
+            }}
+          </button>
+        </footer>
+        <div class="print-reminder">
+          <oc-icon name="info" /><span
+            >La prévisualisation affiche les champs positionnés. La génération de documents
+            patients n’est pas encore disponible.</span
+          >
+        </div>
+      </aside>
+    </div>
+  }
+</section>
+
+@if (wizardOpen()) {
+  <app-document-template-editor-wizard
+    [open]="wizardOpen()"
+    [initialStep]="wizardInitialStep()"
+    [template]="wizardTemplate()"
+    [catalog]="fieldCatalog()"
+    (dismissed)="closeWizard()"
+    (completed)="onWizardCompleted($event)"
+  />
+}
+
+<oc-confirm-dialog
+  [(open)]="confirmationOpen"
+  [title]="confirmationTitle()"
+  [message]="confirmationMessage()"
+  [confirmLabel]="confirmationLabel()"
+  cancelLabel="Annuler"
+  [destructive]="true"
+  [loading]="busyTemplateId() !== null"
+  (confirm)="confirmAction()"
+/>

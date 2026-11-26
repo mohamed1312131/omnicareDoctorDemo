@@ -1,0 +1,49 @@
+@mixin oc-focus-ring {
+  outline: 3px solid var(--oc-color-border-focus);
+  outline-offset: 2px;
+}
+
+// ADR-014 shared table style: white header with a hairline, muted 12px labels, full-width hover,
+// positive-tint selection. Hover and selection paint the cells, so a cell with an inner layout
+// still fills. Never put `display: grid/flex` on a <td>; wrap the cell content in an element.
+@mixin oc-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: var(--oc-space-3) var(--oc-space-4);
+    border-block-end: 1px solid var(--oc-color-border-default);
+    background: var(--oc-color-surface-card);
+    color: var(--oc-color-text-muted);
+    font-size: 12px;
+    font-weight: var(--oc-font-weight-semibold);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--oc-space-3) var(--oc-space-4);
+    border-block-end: 1px solid var(--oc-color-border-subtle);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover > td {
+    background: var(--oc-color-surface-hover);
+  }
+
+  tbody tr[aria-selected='true'] > td,
+  tbody tr.is-selected > td {
+    background: var(--oc-tone-positive-tint);
+  }
+
+  tbody tr:last-child > td {
+    border-block-end: 0;
+  }
+}
+
+@mixin oc-card {
+  background: var(--oc-color-surface-card);
+  border: 1px solid var(--oc-color-border-subtle);
+  border-radius: var(--oc-radius-lg);
+  box-shadow: var(--oc-shadow-card);
+}

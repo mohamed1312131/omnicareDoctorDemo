@@ -1,0 +1,196 @@
+<app-settings-card title="Semaine type">
+  @if (summary(); as total) {
+    <span settingsCardNote class="wk__chip">{{ total }}</span>
+  }
+  <oc-button
+    settingsCardAction
+    variant="secondary"
+    size="small"
+    [disabled]="blocked() || !monday()?.active"
+    (click)="monday() && copyToWorkdays.emit(monday()!)"
+  >
+    Copier le lundi sur les jours ouvrés
+  </oc-button>
+
+  <div class="wk__toolbar">
+    @if (rules().length === 0) {
+      <span class="wk__hint">Configurez vos jours, horaires et durée de créneau.</span>
+      <oc-button variant="primary" size="small" [disabled]="blocked()" (click)="setup.emit()">
+        Configurer mes horaires
+      </oc-button>
+    } @else {
+      <span class="wk__hint">{{ selected().size }} jour(s) sélectionné(s)</span>
+      <oc-button
+        variant="secondary"
+        size="small"
+        [disabled]="selected().size === 0 || blocked()"
+        (click)="bulkEdit.emit()"
+      >
+        Modifier la sélection
+      </oc-button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="wk__loading" role="status">Chargement des horaires…</div>
+  } @else if (loadError(); as message) {
+    <oc-empty-state icon="warning" title="Horaires indisponibles" [description]="message" />
+  } @else {
+    @if (error(); as message) {
+      <p class="wk__feedback wk__feedback--error" role="alert">{{ message }}</p>
+    }
+    @if (success(); as message) {
+      <p class="wk__feedback wk__feedback--success" role="status">{{ message }}</p>
+    }
+
+    <div class="wk__axis" aria-hidden="true">
+      <span></span>
+      <div class="wk__ticks">
+        @for (tick of ticks; track tick.label) {
+          <span class="wk__tick" [style.left.%]="tick.left">{{ tick.label }}</span>
+        }
+      </div>
+    </div>
+
+    <ul class="wk__list">
+      @for (vm of days(); track vm.day) {
+        <li class="wk__day" [class.wk__day--closed]="!vm.open">
+          <div class="wk__who">
+            <oc-checkbox
+              [controlId]="'wk-select-' + vm.day"
+              [labelledBy]="'wk-select-label-' + vm.day"
+              [checked]="selected().has(vm.day)"
+              [disabled]="blocked()"
+              (checkedChange)="selectDay.emit({ day: vm.day, selected: $event })"
+            />
+            <span class="oc-sr-only" [id]="'wk-select-label-' + vm.day">Sélectionner le {{ vm.label.toLowerCase() }}</span>
+            <button
+              type="button"
+              role="switch"
+              class="wk__switch"
+              [class.wk__switch--on]="vm.open"
+              [attr.aria-checked]="vm.open"
+              [attr.aria-label]="vm.label + (vm.open ? ' : ouvert' : ' : fermé')"
+              [disabled]="blocked()"
+              (click)="toggleDay(vm)"
+            >
+              <span class="wk__thumb" aria-hidden="true"></span>
+            </button>
+            <span class="wk__name">{{ vm.label }}</span>
+          </div>
+
+          <div class="wk__main">
+            <div class="wk__track" [class.wk__track--closed]="!vm.open" aria-hidden="true">
+              @if (vm.open) {
+                @if (vm.pauseBar; as pause) {
+                  <span class="wk__pause" [style.left.%]="pause.left" [style.width.%]="pause.width"></span>
+                }
+                @for (bar of vm.bars; track $index) {
+                  <span class="wk__bar" [style.left.%]="bar.left" [style.width.%]="bar.width"></span>
+                }
+              } @else {
+                <span class="wk__closed-label">Fermé</span>
+              }
+            </div>
+
+            @if (vm.open) {
+              <div class="wk__chips">
+                @for (chip of vm.chips; track chip.kind + chip.label) {
+                  <button
+                    type="button"
+                    class="wk__period"
+                    [class.wk__period--pause]="chip.kind === 'pause'"
+                    [class.wk__period--add]="chip.kind === 'addPause'"
+                    [disabled]="blocked()"
+                    [attr.aria-label]="chip.kind === 'addPause' ? 'Ajouter une pause le ' + vm.label.toLowerCase() : 'Modifier ' + chip.label + ' le ' + vm.label.toLowerCase()"
+                    [attr.aria-expanded]="editor()?.day === vm.day && editor()?.kind === chip.kind"
+                    (click)="openEditor(vm, chip.kind)"
+                  >
+                    {{ chip.label }}
+                  </button>
+                }
+                <oc-segmented-control
+                  class="wk__slot"
+                  [label]="'Durée d’un créneau, ' + vm.label.toLowerCase()"
+                  [options]="slotOptions"
+                  [selected]="vm.slot"
+                  (selectedChange)="onSlot(vm, $event)"
+                />
+              </div>
+            }
+
+            @if (editor(); as current) {
+              @if (current.day === vm.day) {
+                <div
+                  class="wk__editor"
+                  role="group"
+                  [formGroup]="form"
+                  [attr.aria-label]="'Modifier les horaires du ' + vm.label.toLowerCase()"
+                  (keydown.escape)="closeEditor()"
+                >
+                  <div class="wk__editor-fields">
+                    <div class="wk__editor-field">
+                      <span [id]="'wk-ed-a-label-' + vm.day">{{ editorLabels()[0] }}</span>
+                      <oc-time-field
+                        [controlId]="'wk-ed-a-' + vm.day"
+                        [formControlName]="editorFields()[0]"
+                        [allowClear]="false"
+                        [ariaLabelledBy]="'wk-ed-a-label-' + vm.day"
+                        [invalid]="form.touched && form.invalid"
+                      />
+                    </div>
+                    <div class="wk__editor-field">
+                      <span [id]="'wk-ed-b-label-' + vm.day">{{ editorLabels()[1] }}</span>
+                      <oc-time-field
+                        [controlId]="'wk-ed-b-' + vm.day"
+                        [formControlName]="editorFields()[1]"
+                        [allowClear]="false"
+                        [ariaLabelledBy]="'wk-ed-b-label-' + vm.day"
+                        [invalid]="form.touched && form.invalid"
+                      />
+                    </div>
+                  </div>
+
+                  @if (form.touched) {
+                    @if (form.hasError('workingWindowOrder')) {
+                      <p class="wk__error" role="alert">L'heure de début doit précéder l'heure de fin.</p>
+                    }
+                    @if (form.hasError('pausePair')) {
+                      <p class="wk__error" role="alert">Renseignez les deux heures de pause ou aucune.</p>
+                    }
+                    @if (form.hasError('pauseOrder')) {
+                      <p class="wk__error" role="alert">Le début de pause doit précéder sa fin.</p>
+                    }
+                    @if (form.hasError('pauseOutsideWindow')) {
+                      <p class="wk__error" role="alert">La pause doit être entièrement comprise dans la plage de travail.</p>
+                    }
+                  }
+
+                  <div class="wk__editor-actions">
+                    @if (current.kind === 'pause') {
+                      <oc-button variant="quiet" size="small" (click)="removePause()">Retirer la pause</oc-button>
+                    }
+                    <oc-button variant="secondary" size="small" (click)="closeEditor()">Annuler</oc-button>
+                    <oc-button variant="primary" size="small" (click)="applyEditor()">Appliquer</oc-button>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+
+          <div class="wk__summary">{{ vm.summary }}</div>
+
+          <div class="wk__menu">
+            <app-settings-more-menu
+              [label]="'Plus d’actions pour le ' + vm.label.toLowerCase()"
+              [items]="vm.menu"
+              [disabled]="blocked()"
+              (chosen)="onMenu(vm, $event)"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  <ng-content />
+</app-settings-card>

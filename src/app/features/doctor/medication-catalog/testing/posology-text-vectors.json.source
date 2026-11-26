@@ -1,0 +1,6 @@
+# Byte copy of the shared posology text vectors (JSON has no comments, so the header lives here).
+# source: omnicare-mrs/docs/posology-text-vectors.json
+# sha256: c6c81eab92b314faa8cbcc6d41a243c7350f432f564df4df599278a5710b197a
+# bytes: 22971
+# copied: 2026-11-21 (version 3, G-10 C5b)
+# When the source changes: copy it byte for byte, then update the sha256 line. posology-fr.spec.ts fails until both match.

@@ -1,0 +1,6 @@
+# Byte copy of the shared G-6 search vectors (JSON has no comments, so the header lives here).
+# source: OmniCare-BackEnd/docs/contracts/catalog-search-vectors.json
+# sha256: 47f630281957f70c418a06361eb0e673f27f767a48846f6559e205105880395f
+# bytes: 18471
+# copied: 2026-11-20 (version 2, G-6 B4c)
+# When the source changes: copy it byte for byte, then update the sha256 line. lab-catalog-search.spec.ts fails until both match.

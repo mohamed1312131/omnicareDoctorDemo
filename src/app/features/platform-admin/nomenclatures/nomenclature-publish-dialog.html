@@ -1,0 +1,79 @@
+<nz-modal
+  [nzVisible]="open()"
+  [nzTitle]="titleTemplate"
+  [nzClosable]="!submitting()"
+  [nzMaskClosable]="false"
+  [nzFooter]="footer"
+  nzWidth="560px"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form class="dialog-form" id="nomenclature-publish-form" (submit)="onFormSubmit($event)" novalidate data-testid="publish-form">
+      @if (summary(); as text) { <p class="dialog-summary">{{ text }}</p> }
+      <p class="dialog-note" data-testid="publish-note">{{ publishNote() }}</p>
+
+      @if (current(); as inForce) {
+        <div class="replace-option">
+          <label nz-checkbox [formControl]="replace" data-testid="replace-toggle">Remplacer la version en vigueur</label>
+          <p class="meta">{{ inForce.label }}, en vigueur depuis le {{ currentSince() }}. À utiliser si cette version a été publiée par erreur.</p>
+        </div>
+      }
+
+      <div class="field">
+        <label for="publish-effective-from">Date d’effet</label>
+        <oc-date-field
+          controlId="publish-effective-from"
+          [formControl]="effectiveFrom"
+          [min]="today()"
+          [max]="maxDate()"
+          [allowClear]="false"
+          [invalid]="show(effectiveFrom) && !!dateError()"
+          ariaLabel="Date d’effet"
+        />
+        @if (replace.value) {
+          <p class="meta" data-testid="replace-date-note">La nouvelle version prend effet à la même date que celle qu’elle remplace ({{ currentSince() }}).</p>
+        } @else if (show(effectiveFrom) && dateError(); as message) {
+          <p class="field-error" data-testid="date-error">{{ message }}</p>
+        }
+      </div>
+
+      @if (replace.value) {
+        <div class="field">
+          <label for="publish-replace-reason">Raison du remplacement</label>
+          <textarea id="publish-replace-reason" [formControl]="reason" [attr.maxlength]="reasonMax" rows="3"
+            placeholder="Ex. Mauvais fichier publié : cotations de la page 12 erronées"
+            [attr.aria-invalid]="show(reason) && reasonMessage() ? true : null"
+            data-testid="replace-reason"></textarea>
+          @if (show(reason) && reasonMessage(); as message) { <p class="field-error" data-testid="reason-error">{{ message }}</p> }
+          <p class="meta">La version remplacée passe au statut « Retirée ». Elle reste dans l’historique.</p>
+        </div>
+      }
+
+      @if (helpers(); as helpersText) {
+        <div class="field">
+          <label for="publish-validated-by">Noms courts et abréviations vérifiés par :</label>
+          <input id="publish-validated-by" autocomplete="off" [formControl]="validatedBy" [attr.maxlength]="validatorMax"
+            placeholder="Ex. Dr Amel Ben Salah"
+            [attr.aria-invalid]="show(validatedBy) && validatorMessage() ? true : null"
+            aria-describedby="publish-validated-by-hint" data-testid="validated-by" />
+          @if (show(validatedBy) && validatorMessage(); as message) { <p class="field-error" data-testid="validated-by-error">{{ message }}</p> }
+          <p class="meta" id="publish-validated-by-hint">{{ helpersText }}. Facultatif : avec le nom du médecin qui les a vérifiés, ils sont montrés aux médecins ; sans nom, ils sont enregistrés mais restent masqués.</p>
+        </div>
+      }
+
+      <div class="field">
+        <label for="publish-confirm-count">Confirmez le {{ countNoun() }} : tapez {{ expectedCountText() }}</label>
+        <input id="publish-confirm-count" inputmode="numeric" autocomplete="off" [formControl]="typedCount"
+          [attr.aria-invalid]="show(typedCount) && countError() ? true : null" data-testid="confirm-count" />
+        @if (show(typedCount) && countError(); as message) { <p class="field-error" data-testid="count-error">{{ message }}</p> }
+      </div>
+
+      @if (error(); as message) { <p class="request-error" role="alert" data-testid="publish-error">{{ message }}</p> }
+    </form>
+  </ng-container>
+</nz-modal>
+<ng-template #titleTemplate><span data-testid="publish-title">{{ title() }}</span></ng-template>
+<ng-template #footer>
+  <oc-button variant="ghost" [disabled]="submitting()" (click)="close()">Annuler</oc-button>
+  <oc-button variant="primary" [loading]="submitting()" [disabled]="!canSubmit()" (click)="submit()" data-testid="publish-submit">Publier</oc-button>
+</ng-template>

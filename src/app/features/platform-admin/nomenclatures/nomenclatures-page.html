@@ -1,0 +1,176 @@
+<div class="page-stack">
+  <oc-page-header title="Nomenclatures" [description]="words().description">
+    <oc-button ocSecondaryActions variant="ghost" leadingIcon="reload" [disabled]="loading()" (click)="load()">Actualiser</oc-button>
+  </oc-page-header>
+
+  <div class="kind-choice" data-testid="kind-choice">
+    <oc-segmented-control label="Liste officielle" [options]="kindOptions" [selected]="kind()" (selectedChange)="selectKind($event)" />
+  </div>
+
+  @if (successMessage()) { <div class="success-message" role="status" data-testid="success">{{ successMessage() }}</div> }
+  @if (pageError()) { <div class="request-error" role="alert" data-testid="page-error">{{ pageError() }}</div> }
+  @if (loadError() && releases().length) { <div class="request-error" role="alert">{{ loadError() }}</div> }
+
+  @if (!loading() || releases().length) {
+    @if (draft(); as openDraft) {
+      @if (kind() === 'MEDICATION_REGISTRY') {
+        <app-medication-draft-card
+          [draft]="openDraft"
+          [diff]="medicationDiff()"
+          [diffError]="diffError()"
+          [busy]="discarding() || publishing() || sameProductBusy()"
+          (publish)="openPublish()"
+          (discard)="discardOpen.set(true)"
+          (sameProduct)="askSameProduct($event)"
+        />
+      } @else {
+        <app-nomenclature-draft-card
+          [draft]="openDraft"
+          [diff]="diff()"
+          [diffError]="diffError()"
+          [busy]="discarding() || publishing()"
+          (publish)="openPublish()"
+          (discard)="discardOpen.set(true)"
+        />
+      }
+    } @else if (!loadError()) {
+      <section class="panel upload-card" aria-labelledby="upload-title" data-testid="upload-card">
+        <h2 id="upload-title">Importer une nouvelle version</h2>
+        <p class="meta">Le fichier est vérifié en entier avant tout enregistrement. Il devient un brouillon : rien ne change pour les médecins avant « Publier ».</p>
+        <form class="upload-form" [formGroup]="form" (ngSubmit)="upload()" novalidate data-testid="upload-form">
+          <nz-upload
+            nzType="drag"
+            [nzMultiple]="false"
+            [nzShowUploadList]="false"
+            [nzAccept]="accept"
+            [nzBeforeUpload]="beforeUpload"
+            [nzDisabled]="uploading()"
+          >
+            <p class="upload-form__drop-icon"><nz-icon nzType="inbox" /></p>
+            @if (pickedFile(); as file) {
+              <p class="upload-form__drop-text" data-testid="picked-file">{{ file.name }}</p>
+              <p class="upload-form__drop-hint">Cliquez ou déposez un autre fichier pour le remplacer</p>
+            } @else {
+              <p class="upload-form__drop-text">Cliquez ou déposez le fichier de la liste ici</p>
+              <p class="upload-form__drop-hint" data-testid="file-hint">{{ words().fileHint }}</p>
+            }
+          </nz-upload>
+          <div class="form-grid">
+            <div class="field">
+              <label for="nomenclature-label">Libellé</label>
+              <input id="nomenclature-label" formControlName="label" [attr.maxlength]="labelMax" [attr.placeholder]="words().labelPlaceholder"
+                [attr.aria-invalid]="uploadTouched() && labelError() ? true : null" data-testid="label-input" />
+              @if (uploadTouched() && labelError(); as message) { <p class="field-error">{{ message }}</p> }
+            </div>
+            <div class="field">
+              <label for="nomenclature-source">Référence officielle</label>
+              <input id="nomenclature-source" formControlName="sourceRef" [attr.maxlength]="sourceRefMax"
+                [attr.placeholder]="words().sourcePlaceholder"
+                [attr.aria-invalid]="uploadTouched() && sourceRefError() ? true : null" data-testid="source-input" />
+              @if (uploadTouched() && sourceRefError(); as message) { <p class="field-error">{{ message }}</p> }
+            </div>
+          </div>
+          @if (uploadError(); as message) { <p class="request-error" role="alert" data-testid="upload-error">{{ message }}</p> }
+          <div class="actions">
+            <oc-button variant="primary" type="submit" leadingIcon="upload" [loading]="uploading()" data-testid="upload-submit">Importer</oc-button>
+            @if (uploading()) { <span class="meta" role="status">Vérification du fichier…</span> }
+          </div>
+        </form>
+      </section>
+    }
+  }
+
+  @if (report(); as failed) {
+    <section class="panel panel--danger" aria-labelledby="report-title" data-testid="import-report">
+      <h2 id="report-title">Fichier refusé</h2>
+      <p class="report-title" role="alert" data-testid="report-title">{{ reportTitle(failed) }}</p>
+      @if (failed.truncated) { <p class="meta" data-testid="report-truncated">{{ reportTruncatedText(failed) }}</p> }
+      @if (failed.lines.length) {
+        <div class="table-scroll">
+          <table data-testid="report-table"><thead><tr><th>Ligne</th><th>Colonne</th><th>Problème</th></tr></thead><tbody>
+            @for (line of failed.lines; track $index) {
+              <tr>
+                <td class="nowrap">{{ line.row }}</td>
+                <td>{{ columnLabel(line.column) }}@if (line.column && columnLabel(line.column) !== line.column) { <div class="meta code">{{ line.column }}</div> }</td>
+                <td>{{ line.message }}</td>
+              </tr>
+            }
+          </tbody></table>
+        </div>
+      }
+    </section>
+  }
+
+  @if (kind() === 'MEDICATION_REGISTRY') {
+    <app-medication-form-units-card (saved)="formUnitsSaved()" />
+  }
+
+  <oc-data-table-shell [state]="tableState()" density="compact">
+    <h2 ocTableTitle>{{ words().versionsTitle }}</h2>
+    <oc-empty-state icon="results" title="Aucune version" description="Importez le fichier officiel pour créer la première version." />
+    <table data-testid="versions-table"><thead><tr><th>Libellé</th><th>Statut</th><th>Date d’effet</th><th>{{ words().countColumn }}</th><th>Publiée par / le</th><th><span class="oc-sr-only">Actions</span></th></tr></thead><tbody>
+      @for (release of releases(); track release.id) {
+        @let status = statusOf(release);
+        <tr [attr.data-testid]="'version-' + release.id">
+          <td><strong>{{ release.label }}</strong><div class="meta">{{ release.sourceRef }}</div>@if (closedText(release); as closed) { <div class="meta">{{ closed }}</div> }</td>
+          <td><oc-badge [tone]="status.tone" [struck]="status.struck">{{ status.label }}</oc-badge></td>
+          <td class="nowrap">{{ effectiveText(release) }}</td>
+          <td class="nowrap">{{ countText(release) }}</td>
+          <td>@if (release.publishedBy) { {{ publishedBy(release) }}<div class="meta">{{ publishedAt(release) }}</div> } @else { <span class="meta">—</span> }</td>
+          <td class="row-actions">
+            @if (release.status === 'PUBLISHED') {
+              <oc-button variant="quiet" size="small" (click)="openRetire(release)" [attr.data-testid]="'retire-' + release.id">Retirer</oc-button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody></table>
+  </oc-data-table-shell>
+</div>
+
+@if (draft(); as openDraft) {
+  <app-nomenclature-publish-dialog
+    [(open)]="publishOpen"
+    [kind]="kind()"
+    [draft]="openDraft"
+    [current]="current()"
+    [releases]="releases()"
+    [today]="today()"
+    [summary]="draftSummary()"
+    [helpers]="helpersSummary()"
+    [submitting]="publishing()"
+    [error]="publishError()"
+    (submitted)="publish($event)"
+  />
+  <oc-confirm-dialog
+    [(open)]="discardOpen"
+    [title]="'Annuler le brouillon ' + openDraft.label + ' ?'"
+    message="Le fichier importé ne sera pas publié. Il reste dans l’historique au statut « Annulée » et vous pourrez importer un autre fichier."
+    confirmLabel="Annuler ce brouillon"
+    cancelLabel="Garder le brouillon"
+    [destructive]="true"
+    [loading]="discarding()"
+    (confirm)="discard()"
+  />
+}
+@if (sameProductTarget()) {
+  <oc-confirm-dialog
+    [(open)]="sameProductOpen"
+    [title]="sameProductTitle()"
+    [message]="sameProductMessage()"
+    confirmLabel="Oui, même médicament"
+    cancelLabel="Non, garder séparés"
+    [loading]="sameProductBusy()"
+    (confirm)="confirmSameProduct()"
+  />
+}
+@if (retireTarget(); as target) {
+  <app-nomenclature-retire-dialog
+    [(open)]="retireOpen"
+    [release]="target"
+    [onlyInForce]="retireOnlyInForce()"
+    [submitting]="retiring()"
+    [error]="retireError()"
+    (submitted)="retire($event)"
+  />
+}

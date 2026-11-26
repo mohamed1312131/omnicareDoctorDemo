@@ -1,0 +1,380 @@
+:host {
+  display: block;
+}
+
+.omnicare-calendar {
+  display: grid;
+  gap: var(--oc-space-4, 1rem);
+  min-width: 0;
+  padding: var(--oc-space-6, 1.5rem) var(--oc-space-8, 2rem);
+}
+
+.omnicare-calendar__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oc-space-4, 1rem);
+  flex-wrap: wrap;
+}
+
+.omnicare-calendar__actions,
+.omnicare-calendar__nav,
+.omnicare-calendar__period {
+  display: flex;
+  align-items: center;
+  gap: var(--oc-space-2, 0.5rem);
+}
+
+.omnicare-calendar__period {
+  justify-content: space-between;
+  gap: var(--oc-space-4, 1rem);
+  padding-block: var(--oc-space-1, 0.25rem) var(--oc-space-2, 0.5rem);
+  flex-wrap: wrap;
+}
+
+.omnicare-calendar__sync-warning {
+  color: var(--oc-color-warning);
+  font-size: 0.75rem;
+  font-weight: var(--oc-font-weight-semibold, 600);
+}
+
+.omnicare-calendar__title {
+  margin: 0;
+  color: var(--oc-color-text-primary);
+  font-size: 1.375rem;
+  font-weight: var(--oc-font-weight-semibold, 600);
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+}
+
+.omnicare-calendar__loading,
+.omnicare-calendar__error,
+.omnicare-calendar__warning,
+.omnicare-calendar__schedule-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oc-space-3, 0.75rem);
+  margin: 0;
+  padding: var(--oc-space-3, 0.75rem) var(--oc-space-4, 1rem);
+  border-radius: var(--oc-radius-md, 0.5rem);
+  font-size: 0.875rem;
+}
+
+.omnicare-calendar__warning,
+.omnicare-calendar__schedule-empty {
+  border: 1px solid var(--oc-color-warning);
+  background: var(--oc-color-warning-surface);
+  color: var(--oc-color-text-primary);
+}
+
+.omnicare-calendar__schedule-empty {
+  border-color: var(--oc-color-border-default);
+  background: var(--oc-color-surface-subtle);
+}
+
+.omnicare-calendar__loading {
+  justify-content: flex-start;
+  background: var(--oc-color-surface-subtle);
+  color: var(--oc-color-text-secondary);
+}
+
+.omnicare-calendar__error {
+  border: 1px solid var(--oc-color-critical);
+  background: var(--oc-color-critical-surface);
+  color: var(--oc-color-critical);
+}
+
+.omnicare-calendar__spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--oc-color-border-default);
+  border-top-color: var(--oc-color-brand-primary);
+  border-radius: 50%;
+  animation: omnicare-calendar-spin 0.8s linear infinite;
+}
+
+.omnicare-calendar__surface {
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--oc-color-border-subtle);
+  border-radius: var(--oc-radius-lg, 1rem);
+  background: var(--oc-color-surface-card);
+  box-shadow: var(--oc-shadow-card);
+}
+
+full-calendar {
+  display: block;
+  min-width: 44rem;
+}
+
+.omnicare-calendar-day-number {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--oc-color-text-primary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--oc-font-weight-medium, 500);
+  line-height: 1;
+}
+
+.omnicare-calendar-day-number--today {
+  background: var(--oc-color-brand-primary);
+  color: var(--oc-color-text-primary);
+  font-weight: var(--oc-font-weight-semibold, 600);
+}
+
+.omnicare-calendar-day-number--outside {
+  color: var(--oc-color-text-disabled);
+}
+
+.omnicare-calendar-slot-label {
+  color: var(--oc-color-text-muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--oc-font-weight-medium, 500);
+}
+
+.omnicare-calendar-slot-label {
+  padding-inline-end: var(--oc-space-2, 0.5rem);
+}
+
+.omnicare-calendar-event {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  height: 100%;
+  padding: var(--oc-space-1, 0.25rem) var(--oc-space-2, 0.5rem);
+  border-inline-start: 3px solid currentColor;
+  border-radius: var(--oc-radius-sm, 0.375rem);
+  background: var(--oc-color-success-surface);
+  color: var(--oc-color-success);
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.omnicare-calendar-event--confirmed {
+  background: var(--oc-color-success-surface);
+  color: var(--oc-color-success);
+}
+
+.omnicare-calendar-event--in-progress {
+  background: var(--oc-color-information-surface);
+  color: var(--oc-color-information);
+}
+
+.omnicare-calendar-event--completed {
+  background: var(--oc-color-neutral-surface);
+  color: var(--oc-color-text-muted);
+}
+
+.omnicare-calendar-event__time,
+.omnicare-calendar-event__status,
+.omnicare-calendar-event__month {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.omnicare-calendar-event__patient,
+.omnicare-calendar-event__month {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.omnicare-calendar-event__patient {
+  color: var(--oc-color-text-primary);
+  font-size: 0.8125rem;
+  font-weight: var(--oc-font-weight-semibold, 600);
+}
+
+.omnicare-calendar-event__status {
+  font-weight: var(--oc-font-weight-medium, 500);
+}
+
+.omnicare-exception-annotation {
+  display: grid;
+  gap: 0.1rem;
+  height: 100%;
+  padding: var(--oc-space-1, 0.25rem) var(--oc-space-2, 0.5rem);
+  border: 1px dashed currentColor;
+  border-radius: var(--oc-radius-sm, 0.375rem);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.omnicare-exception-annotation--block {
+  border-color: var(--oc-color-border-strong);
+  background: var(--oc-color-surface-disabled);
+  color: var(--oc-color-text-muted);
+}
+
+.omnicare-exception-annotation--extra {
+  background: var(--oc-color-success-surface);
+  color: var(--oc-color-success);
+}
+
+.omnicare-urgent-event {
+  display: grid;
+  gap: 0.1rem;
+  height: 100%;
+  min-width: 0;
+  padding: var(--oc-space-1, 0.25rem) var(--oc-space-2, 0.5rem);
+  border-inline-start: 3px solid var(--oc-color-warning);
+  border-radius: var(--oc-radius-sm, 0.375rem);
+  background: var(--oc-color-warning-surface);
+  color: var(--oc-color-text-primary);
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.omnicare-urgent-event--arrived {
+  border-inline-start-color: var(--oc-color-success);
+  background: var(--oc-color-success-surface);
+}
+
+.omnicare-urgent-event__tag,
+.omnicare-urgent-event__month {
+  color: var(--oc-color-warning);
+  font-size: 0.6875rem;
+  font-weight: var(--oc-font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.omnicare-urgent-event--arrived .omnicare-urgent-event__tag,
+.omnicare-urgent-event--arrived .omnicare-urgent-event__month,
+.omnicare-urgent-event__status {
+  color: var(--oc-color-success);
+}
+
+.omnicare-urgent-event__patient {
+  font-size: 0.8125rem;
+  font-weight: var(--oc-font-weight-semibold, 600);
+}
+
+.omnicare-urgent-event__meta,
+.omnicare-urgent-event__status {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.omnicare-urgent-event__patient,
+.omnicare-urgent-event__meta,
+.omnicare-urgent-event__status,
+.omnicare-urgent-event__month {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.omnicare-exception-panel,
+.omnicare-exception-form {
+  display: grid;
+  gap: var(--oc-space-4, 1rem);
+}
+
+.omnicare-exception-panel__grid {
+  display: grid;
+  gap: var(--oc-space-3, 0.75rem);
+  margin: 0;
+}
+
+.omnicare-exception-panel__grid div,
+.omnicare-exception-form label {
+  display: grid;
+  gap: var(--oc-space-1, 0.25rem);
+}
+
+.omnicare-exception-panel__grid dt,
+.omnicare-exception-form span {
+  color: var(--oc-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: var(--oc-font-weight-semibold, 600);
+}
+
+.omnicare-exception-panel__grid dd {
+  margin: 0;
+  color: var(--oc-color-text-primary);
+}
+
+.omnicare-exception-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--oc-space-3, 0.75rem);
+}
+
+.omnicare-exception-form input,
+.omnicare-exception-form select {
+  min-height: 2.5rem;
+  padding: 0 var(--oc-space-3, 0.75rem);
+  border: 1px solid var(--oc-color-border-default);
+  border-radius: var(--oc-radius-md, 0.5rem);
+  background: var(--oc-color-surface-card);
+  color: var(--oc-color-text-primary);
+}
+
+.omnicare-exception-panel__error {
+  margin: 0;
+  color: var(--oc-color-critical);
+}
+
+.omnicare-exception-panel__hint {
+  margin: 0;
+  color: var(--oc-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.omnicare-calendar__notice {
+  margin: 0;
+  color: var(--oc-color-text-muted);
+  font-size: 0.875rem;
+}
+
+@keyframes omnicare-calendar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omnicare-calendar__spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .omnicare-calendar {
+    padding: var(--oc-space-4, 1rem);
+  }
+
+  .omnicare-calendar__controls,
+  .omnicare-calendar__period {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .omnicare-calendar__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .omnicare-calendar__nav {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .omnicare-calendar__sync-warning {
+    width: 100%;
+  }
+
+  full-calendar {
+    min-width: 46rem;
+  }
+}

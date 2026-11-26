@@ -1,0 +1,84 @@
+<section class="team-page">
+  @if (!embedded) {
+    <oc-page-header
+      title="Mon équipe"
+      description="Invitez des secrétaires, choisissez leurs permissions et leurs cabinets. L’accès aux dossiers médicaux n’est jamais délégué."
+    >
+      <oc-button ocPrimaryAction variant="primary" leadingIcon="plus" (click)="openInvite()" [disabled]="loading()">
+        Inviter une secrétaire
+      </oc-button>
+    </oc-page-header>
+  } @else {
+    <oc-card title="Mon équipe" [titleHidden]="true" subtitle="Invitez des secrétaires, choisissez leurs permissions et leurs cabinets. L’accès aux dossiers médicaux n’est jamais délégué.">
+      <oc-button ocCardActions variant="primary" leadingIcon="plus" (click)="openInvite()" [disabled]="loading()">
+        Inviter une secrétaire
+      </oc-button>
+    </oc-card>
+  }
+
+  @if (inviteOpen()) {
+    <app-invite-dialog [open]="true" (invited)="onInvited($event)" (closed)="closeInvite()" />
+  }
+
+  @if (loading()) {
+    <oc-card class="team-page__block" title="Chargement">
+      <div class="team-page__skeleton" role="status" aria-label="Chargement de l’équipe">
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    </oc-card>
+  } @else if (loadError(); as message) {
+    <oc-card class="team-page__block" title="Erreur">
+      <div class="team-page__error" role="alert">
+        <span>{{ message }}</span>
+        <oc-button variant="secondary" (click)="load()">Réessayer</oc-button>
+      </div>
+    </oc-card>
+  } @else if (!hasMembers()) {
+    <oc-card class="team-page__block" title="Aucune secrétaire">
+      <oc-empty-state
+        icon="staff"
+        title="Aucune secrétaire pour l’instant"
+        description="Invitez une secrétaire pour partager la gestion de l’agenda. Vous pourrez modifier ses permissions ou mettre fin à son accès à tout moment."
+      >
+        <oc-button variant="primary" leadingIcon="plus" (click)="openInvite()">Inviter une secrétaire</oc-button>
+      </oc-empty-state>
+    </oc-card>
+  } @else {
+    <oc-card class="team-page__block" title="Secrétaires">
+      <ul class="team-list">
+        @for (member of members(); track member.membershipId) {
+          <li class="team-member">
+            <oc-avatar [name]="memberName(member)" size="default" />
+            <div class="team-member__body">
+              <div class="team-member__title">
+                <span class="team-member__name">{{ memberName(member) }}</span>
+                <oc-status-badge [status]="statusTone(member)" [customLabel]="statusLabel(member)" />
+              </div>
+              @if (memberName(member) !== member.email) {
+                <span class="team-member__line team-member__line--muted">{{ member.email }}</span>
+              }
+              <span class="team-member__line"><strong>Cabinets :</strong> {{ cabinetSummary(member) }}</span>
+              <span class="team-member__line team-member__perms">
+                <strong>Permissions :</strong>
+                @for (permission of member.permissions; track permission) {
+                  <span class="team-chip">{{ permissionLabel(permission) }}</span>
+                } @empty {
+                  <span class="team-member__line--muted">Aucune permission</span>
+                }
+              </span>
+              @if (dateLine(member); as line) {
+                <span class="team-member__line team-member__line--muted">{{ line }}</span>
+              }
+            </div>
+            <div class="team-member__actions">
+              <oc-button variant="secondary" size="small" [routerLink]="['/doctor/team', member.membershipId]">Voir les détails</oc-button>
+            </div>
+          </li>
+        }
+      </ul>
+    </oc-card>
+  }
+
+  <app-secretary-toast [message]="toaster.message()" />
+</section>

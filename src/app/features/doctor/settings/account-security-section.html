@@ -1,0 +1,295 @@
+<div class="account-security">
+  @if (summaryState() === 'loading' || summaryState() === 'notLoaded') {
+    <app-settings-card title="Compte">
+      <div class="account-security__loading" role="status" aria-busy="true">
+        <span class="oc-sr-only">Chargement des informations de sécurité</span>
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    </app-settings-card>
+  } @else if (summaryState() === 'error') {
+    <app-settings-card title="Compte">
+      <div class="account-security__state" role="alert">
+        <p>Impossible de charger les informations du compte.</p>
+        <oc-button variant="secondary" size="small" (click)="loadSummary()">Réessayer</oc-button>
+      </div>
+    </app-settings-card>
+  } @else if (summary(); as account) {
+    <app-settings-card title="Compte">
+      <app-setting-row label="Type de compte" labelId="account-type-label">
+        <span class="account-security__value">{{
+          accountTypeLabel(account.accountType)
+        }}</span>
+      </app-setting-row>
+      <app-setting-row label="Email" labelId="account-email-label">
+        <span class="account-security__value">
+          <span>{{ account.email || 'Non renseigné' }}</span>
+          <oc-status-badge
+            [status]="account.emailVerified ? 'confirmed' : 'requires-attention'"
+            [customLabel]="account.emailVerified ? 'Vérifié' : 'Non vérifié'"
+          />
+        </span>
+      </app-setting-row>
+      <app-setting-row label="Téléphone" labelId="account-phone-label">
+        <span class="account-security__value">
+          <span>{{ account.phone || 'Non renseigné' }}</span>
+          <oc-status-badge
+            [status]="account.phoneVerified ? 'confirmed' : 'requires-attention'"
+            [customLabel]="account.phoneVerified ? 'Vérifié' : 'Non vérifié'"
+          />
+        </span>
+      </app-setting-row>
+      <p class="account-security__read-only-note">
+        L’email et le téléphone sont affichés en lecture seule. Leur modification nécessite un
+        parcours de vérification dédié qui n’est pas disponible ici.
+      </p>
+    </app-settings-card>
+
+    <app-settings-card title="Connexion">
+      @if (account.mustChangePassword) {
+        <div class="account-security__notice account-security__notice--warning" role="alert">
+          <strong>Modification requise</strong>
+          <p>Votre mot de passe actuel doit être remplacé avant de poursuivre son utilisation.</p>
+        </div>
+      }
+
+      @if (passwordSuccess(); as message) {
+        <p class="account-security__success" role="status">{{ message }}</p>
+      }
+
+      @if (!account.hasPassword) {
+        <div class="account-security__notice">
+          <strong>Aucun mot de passe local configuré</strong>
+          <p>
+            L’ajout d’un mot de passe nécessite une nouvelle vérification Google. Ce parcours n’est
+            pas disponible dans ces paramètres.
+          </p>
+        </div>
+      } @else if (!passwordFormOpen()) {
+        <app-setting-row
+          label="Mot de passe"
+          help="Protégez l’accès à votre compte OmniCare"
+        >
+          <oc-button variant="secondary" (click)="openPasswordForm()">
+            Modifier le mot de passe
+          </oc-button>
+        </app-setting-row>
+      } @else {
+        <app-setting-row
+          label="Mot de passe"
+          help="Protégez l’accès à votre compte OmniCare"
+          [wide]="true"
+        >
+          <form
+          class="account-security__password-form"
+          [formGroup]="passwordForm"
+          aria-label="Modifier le mot de passe"
+          (ngSubmit)="changePassword()"
+        >
+          <oc-field
+            controlId="account-current-password"
+            label="Mot de passe actuel"
+            [required]="true"
+            [error]="passwordFieldError('currentPassword')"
+          >
+            <input
+              id="account-current-password"
+              class="account-security__input"
+              type="password"
+              formControlName="currentPassword"
+              autocomplete="current-password"
+              maxlength="128"
+              [disabled]="passwordSaving()"
+              [attr.aria-invalid]="passwordFieldError('currentPassword') ? 'true' : null"
+              [attr.aria-describedby]="
+                passwordFieldError('currentPassword') ? 'account-current-password-error' : null
+              "
+            />
+          </oc-field>
+
+          <oc-field
+            controlId="account-new-password"
+            label="Nouveau mot de passe"
+            hint="12 caractères minimum."
+            [required]="true"
+            [error]="passwordFieldError('newPassword')"
+          >
+            <input
+              id="account-new-password"
+              class="account-security__input"
+              type="password"
+              formControlName="newPassword"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="128"
+              [disabled]="passwordSaving()"
+              [attr.aria-invalid]="passwordFieldError('newPassword') ? 'true' : null"
+              [attr.aria-describedby]="
+                passwordFieldError('newPassword')
+                  ? 'account-new-password-hint account-new-password-error'
+                  : 'account-new-password-hint'
+              "
+            />
+          </oc-field>
+
+          <oc-field
+            controlId="account-confirm-password"
+            label="Confirmer le nouveau mot de passe"
+            [required]="true"
+            [error]="passwordFieldError('confirmation')"
+          >
+            <input
+              id="account-confirm-password"
+              class="account-security__input"
+              type="password"
+              formControlName="confirmation"
+              autocomplete="new-password"
+              maxlength="128"
+              [disabled]="passwordSaving()"
+              [attr.aria-invalid]="passwordFieldError('confirmation') ? 'true' : null"
+              [attr.aria-describedby]="
+                passwordFieldError('confirmation') ? 'account-confirm-password-error' : null
+              "
+            />
+          </oc-field>
+
+          @if (passwordError(); as message) {
+            <p class="account-security__error" role="alert">{{ message }}</p>
+          }
+
+          <div class="account-security__form-actions">
+            @if (!account.mustChangePassword) {
+              <oc-button
+                type="button"
+                variant="secondary"
+                [disabled]="passwordSaving()"
+                (click)="closePasswordForm()"
+                >Annuler</oc-button
+              >
+            }
+            <oc-button type="submit" variant="primary" [loading]="passwordSaving()">
+              Enregistrer le mot de passe
+            </oc-button>
+          </div>
+        </form>
+        </app-setting-row>
+      }
+
+      <app-setting-row
+        label="Authentification à deux facteurs"
+        help="État de la protection supplémentaire du compte"
+      >
+        <span class="account-security__value">
+          <span>{{ mfaLabel(account.mfaMethod) }}</span>
+          <oc-status-badge
+            [status]="account.mfaMethod === 'NONE' ? 'draft' : 'confirmed'"
+            [customLabel]="account.mfaMethod === 'NONE' ? 'Non configurée' : 'Configurée'"
+          />
+        </span>
+      </app-setting-row>
+      <p class="account-security__read-only-note">
+        Cette information est en lecture seule. Aucun parcours sécurisé d’activation, de
+        désactivation ou de récupération MFA n’est disponible actuellement.
+      </p>
+    </app-settings-card>
+  }
+
+  <app-settings-card title="Appareils connectés">
+    @if (devicesState() === 'loaded' && devices().length > 0) {
+      <app-settings-more-menu
+        settingsCardAction
+        label="Plus d’actions pour les appareils"
+        [items]="[{ id: 'logout-all', label: 'Tout déconnecter', destructive: true }]"
+        (chosen)="logoutAllConfirmOpen.set(true)"
+      />
+    }
+    @if (devicesState() === 'loading' || devicesState() === 'notLoaded') {
+      <div class="account-security__loading" role="status" aria-busy="true">
+        <span class="oc-sr-only">Chargement des appareils actifs</span>
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    } @else if (devicesState() === 'error') {
+      <div class="account-security__state" role="alert">
+        <p>Impossible de charger les appareils actifs.</p>
+        <oc-button variant="secondary" size="small" (click)="loadDevices()">Réessayer</oc-button>
+      </div>
+    } @else if (devices().length === 0) {
+      <div class="account-security__state" role="status">
+        <p>Aucun appareil actif n’a été retourné par le serveur.</p>
+        <oc-button variant="secondary" size="small" (click)="loadDevices()">Actualiser</oc-button>
+      </div>
+    } @else {
+      <ul class="account-security__device-list">
+        @for (device of devices(); track device.deviceId) {
+          <li class="account-security__device">
+            <div class="account-security__device-main">
+              <div class="account-security__device-heading">
+                <strong>{{ device.label || 'Appareil sans nom' }}</strong>
+                @if (device.current) {
+                  <oc-status-badge status="confirmed" customLabel="Session actuelle" />
+                }
+              </div>
+              <span>{{ devicePlatformLabel(device.platform) }}</span>
+              <span>
+                @if (device.lastSeenAt) {
+                  Dernière activité le {{ device.lastSeenAt | date: 'dd/MM/yyyy, HH:mm' }}
+                } @else {
+                  Dernière activité non disponible
+                }
+                · {{ device.activeSessionCount }}
+                {{ device.activeSessionCount > 1 ? 'sessions actives' : 'session active' }}
+              </span>
+            </div>
+            @if (!device.current) {
+              <app-settings-more-menu
+                [label]="'Actions pour ' + (device.label || 'cet appareil')"
+                [items]="[{ id: 'logout', label: 'Déconnecter', destructive: true }]"
+                (chosen)="requestDeviceLogout(device)"
+              />
+            }
+          </li>
+        }
+      </ul>
+
+      @if (deviceMutationError(); as message) {
+        <p class="account-security__error" role="alert">{{ message }}</p>
+      }
+      @if (logoutAllError(); as message) {
+        <p class="account-security__error" role="alert">{{ message }}</p>
+      }
+
+      <div class="account-security__session-actions">
+        <strong>Déconnexion globale</strong>
+        <p>Cette action déconnecte tous les appareils, y compris celui-ci.</p>
+      </div>
+    }
+  </app-settings-card>
+
+  <oc-confirm-dialog
+    [open]="deviceBeingRevoked() !== null"
+    title="Déconnecter cet appareil"
+    [message]="
+      'Déconnecter ' + (deviceBeingRevoked()?.label || 'cet appareil') + ' de votre compte ?'
+    "
+    confirmLabel="Déconnecter"
+    cancelLabel="Annuler"
+    [destructive]="true"
+    [loading]="deviceRevoking()"
+    (confirm)="confirmDeviceLogout()"
+    (cancelled)="cancelDeviceLogout()"
+  />
+
+  <oc-confirm-dialog
+    [open]="logoutAllConfirmOpen()"
+    title="Déconnecter tous les appareils"
+    message="Toutes les sessions seront révoquées, y compris celle utilisée actuellement. Vous serez redirigé vers la connexion."
+    confirmLabel="Tout déconnecter"
+    cancelLabel="Annuler"
+    [destructive]="true"
+    [loading]="logoutAllPending()"
+    (confirm)="confirmLogoutAll()"
+    (cancelled)="logoutAllConfirmOpen.set(false)"
+  />
+</div>

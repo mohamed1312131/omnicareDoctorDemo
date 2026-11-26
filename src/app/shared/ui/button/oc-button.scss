@@ -1,0 +1,140 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.oc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oc-space-2);
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 var(--oc-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--oc-radius-md);
+  background: var(--oc-color-surface-card);
+  color: var(--oc-color-text-primary);
+  font: inherit;
+  font-weight: var(--oc-font-weight-semibold);
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.oc-button--small {
+  min-height: 32px;
+  padding-inline: var(--oc-space-3);
+  font-size: 13px;
+}
+
+.oc-button--large {
+  min-height: 44px;
+  padding-inline: var(--oc-space-5);
+}
+.oc-button--primary {
+  border-color: var(--oc-color-brand-primary);
+  background: var(--oc-color-brand-primary);
+  color: var(--oc-color-text-primary);
+}
+.oc-button--primary:hover:not(:disabled) {
+  border-color: var(--oc-color-text-primary);
+  background: var(--oc-color-brand-primary);
+  color: var(--oc-color-text-primary);
+  box-shadow: var(--oc-shadow-card);
+}
+.oc-button--primary:active:not(:disabled) {
+  border-color: var(--oc-color-text-primary);
+  background: var(--oc-color-brand-primary);
+  color: var(--oc-color-text-primary);
+  box-shadow: inset 0 0 0 1px var(--oc-color-text-primary);
+}
+.oc-button--secondary,
+.oc-button--outline {
+  border-color: var(--oc-color-border-default);
+  background: var(--oc-color-surface-card);
+  color: var(--oc-color-text-primary);
+}
+.oc-button--secondary:hover:not(:disabled),
+.oc-button--outline:hover:not(:disabled) {
+  border-color: var(--oc-color-brand-primary);
+  color: var(--oc-color-text-primary);
+}
+.oc-button--ghost {
+  background: transparent;
+  color: var(--oc-color-text-secondary);
+}
+.oc-button--ghost:hover:not(:disabled) {
+  background: var(--oc-color-surface-hover);
+  color: var(--oc-color-text-primary);
+}
+.oc-button--destructive {
+  border-color: var(--oc-color-critical);
+  background: var(--oc-color-critical);
+  color: var(--oc-color-text-inverse);
+}
+.oc-button--destructive:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.oc-button--link {
+  min-height: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--oc-color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--oc-color-brand-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.oc-button--full-width {
+  width: 100%;
+}
+.oc-button--icon-only {
+  width: 40px;
+  padding: 0;
+}
+.oc-button--icon-only.oc-button--small {
+  width: 32px;
+}
+.oc-button--icon-only.oc-button--large {
+  width: 44px;
+}
+.oc-button:focus-visible {
+  outline: 3px solid var(--oc-color-text-primary);
+  outline-offset: 2px;
+}
+.oc-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.oc-button__label {
+  /* `overflow: hidden` clips descenders (g, p, y) at the button's `line-height: 1`; give the label its own room. */
+  padding-block: 0.15em;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oc-button__spinner {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: oc-button-spin 700ms linear infinite;
+}
+
+@keyframes oc-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,113 @@
+.qualifications {
+  display: grid;
+  min-width: 0;
+  gap: var(--oc-space-5);
+}
+
+.qualifications__section {
+  display: block;
+  min-width: 0;
+}
+
+.qualifications__notice,
+.qualifications__inline-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oc-space-4);
+  margin: 0;
+  padding: var(--oc-space-3) var(--oc-space-4);
+  border: 1px solid var(--oc-color-border-default);
+  border-inline-start-width: 3px;
+  border-radius: var(--oc-radius-md);
+  box-shadow: var(--oc-shadow-card);
+}
+
+.qualifications__notice p,
+.qualifications__inline-error p {
+  margin: 0;
+}
+
+.qualifications__notice--danger,
+.qualifications__inline-error {
+  border-color: var(--oc-color-critical);
+  background: var(--oc-color-critical-surface);
+  color: var(--oc-color-text-danger);
+}
+
+.qualifications__notice--success {
+  border-color: var(--oc-color-success);
+  background: var(--oc-color-success-surface);
+  color: var(--oc-color-success);
+}
+
+.qualifications__skeleton-list {
+  display: grid;
+  gap: var(--oc-space-3);
+}
+
+.qualifications__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qualifications__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oc-space-4);
+  padding: var(--oc-space-4) 0;
+  border-bottom: 1px solid var(--oc-color-border-subtle);
+}
+
+.qualifications__item:last-child {
+  border-bottom: 0;
+}
+
+.qualifications__content {
+  min-width: 0;
+}
+
+.qualifications__content p {
+  margin: 0;
+}
+
+.qualifications__content .qualifications__title {
+  overflow-wrap: anywhere;
+  color: var(--oc-color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.qualifications__content > p:not(.qualifications__title):not(.qualifications__meta) {
+  margin-top: 2px;
+  color: var(--oc-color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.qualifications__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--oc-space-2);
+  margin-top: 2px !important;
+  color: var(--oc-color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.qualifications__actions {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 800px) {
+  .qualifications__notice,
+  .qualifications__inline-error {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

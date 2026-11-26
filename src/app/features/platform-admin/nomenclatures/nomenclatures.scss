@@ -1,0 +1,37 @@
+/* G-6 A5 « Nomenclatures »: admin page layout reuses admin-pages.scss; only what it lacks is here. */
+.upload-card, .draft-card { display: grid; gap: var(--oc-space-4); }
+.upload-card h2, .draft-card h2 { margin: 0; }
+.upload-form { display: grid; gap: var(--oc-space-4); }
+.upload-form__drop-icon { margin: 0; color: var(--oc-tone-positive-text); font-size: 32px; }
+.upload-form__drop-text { margin: var(--oc-space-1) 0 0; color: var(--oc-color-text-primary); font-weight: var(--oc-font-weight-semibold); }
+.upload-form__drop-hint { margin: 2px 0 0; color: var(--oc-color-text-muted); font-size: 12px; }
+.draft-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--oc-space-4); align-items: flex-start; }
+.draft-card__title-row { display: flex; flex-wrap: wrap; gap: var(--oc-space-3); align-items: center; }
+.draft-card__summary { margin: 0; font-size: 18px; font-weight: var(--oc-font-weight-semibold); color: var(--oc-color-text-primary); }
+.draft-card__helpers { margin: 0; color: var(--oc-color-text-secondary); font-weight: var(--oc-font-weight-semibold); }
+.clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.diff-panel { display: grid; gap: var(--oc-space-3); max-height: 32rem; overflow: auto; }
+.report-title { margin: 0; font-weight: var(--oc-font-weight-semibold); color: var(--oc-color-critical); }
+.table-scroll { max-height: 28rem; overflow: auto; }
+.code { font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.row-actions { text-align: right; }
+.meta { color: var(--oc-color-text-muted); font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--oc-space-3); align-items: center; }
+.field { display: grid; gap: var(--oc-space-2); }
+.field label { font-weight: var(--oc-font-weight-semibold); }
+.field-error, .request-error { color: var(--oc-color-critical); margin: 0; }
+.request-error { padding: var(--oc-space-3); border-radius: var(--oc-radius-md); background: var(--oc-color-critical-surface); border: 1px solid var(--oc-color-critical); }
+.dialog-form { display: grid; gap: var(--oc-space-4); }
+.dialog-form input, .dialog-form textarea { width: 100%; min-height: 44px; padding: var(--oc-space-2) var(--oc-space-3); border: 1px solid var(--oc-color-border-strong); border-radius: var(--oc-radius-md); background: var(--oc-color-surface-card); color: var(--oc-color-text-primary); }
+.dialog-form textarea { min-height: 88px; resize: vertical; }
+.dialog-form input:focus-visible, .dialog-form textarea:focus-visible { outline: 3px solid var(--oc-color-border-focus); outline-offset: 2px; }
+.dialog-summary { margin: 0; font-weight: var(--oc-font-weight-semibold); }
+.dialog-note { margin: 0; color: var(--oc-color-text-secondary); }
+.replace-option { display: grid; gap: var(--oc-space-1); padding: var(--oc-space-3); border: 1px solid var(--oc-color-border-default); border-radius: var(--oc-radius-md); }
+.replace-option .meta { margin: 0 0 0 var(--oc-space-6); }
+@media (max-width: 800px) { .draft-card__head { flex-direction: column; } }
+/* G-10 C6a: table headers are sentence case (guidelines §8.2, no uppercase labels). Overrides admin-pages.scss. */
+th { text-transform: none; letter-spacing: normal; }
+.form-units-result, .form-units-report { display: grid; gap: var(--oc-space-2); }
+.kind-choice { display: flex; }

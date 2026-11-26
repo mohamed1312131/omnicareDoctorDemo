@@ -1,0 +1,110 @@
+<section class="wrb" aria-label="Tableau de la salle d’attente">
+  <!-- Flux du jour: one bar split by the count in each state -->
+  <div class="wrb__flow" aria-label="Flux du jour">
+    <p class="wrb__flow-title">Flux du jour</p>
+    @if (flow().total > 0) {
+      <div class="wrb__flow-bar" role="img" [attr.aria-label]="flow().total + ' patients dans la journée'">
+        @for (part of flow().parts; track part.id) {
+          @if (part.count > 0) {
+            <span class="wrb__flow-part" [attr.data-column]="part.id" [style.width.%]="part.width"></span>
+          }
+        }
+      </div>
+    }
+    <ul class="wrb__flow-legend">
+      @for (part of flow().parts; track part.id) {
+        <li [attr.data-column]="part.id"><i class="wrb__dot"></i>{{ part.title }} <strong>{{ part.count }}</strong></li>
+      }
+    </ul>
+  </div>
+
+  <div class="wrb__filters" role="group" aria-label="Filtrer les patients">
+    @for (option of filters; track option.id) {
+      <button type="button" class="wrb__filter" [class.wrb__filter--on]="filter() === option.id" [attr.aria-pressed]="filter() === option.id" (click)="filter.set(option.id)">{{ option.label }}</button>
+    }
+  </div>
+
+  <div class="wrb__columns">
+    @for (column of columns; track column.id) {
+      <section
+        class="wrb__column"
+        [class.wrb__column--drop]="dragging() !== null && dropAllowed(column.id)"
+        [class.wrb__column--refused]="dragging() !== null && dragging()!.column !== column.id && !dropAllowed(column.id)"
+        [attr.data-column]="column.id"
+        [attr.aria-label]="column.title"
+        (dragover)="onDragOver($event, column.id)"
+        (drop)="onDrop($event, column.id)"
+      >
+        <header class="wrb__head">
+          <h3><i class="wrb__dot" aria-hidden="true"></i><span class="wrb__title">{{ column.title }}</span> <span class="wrb__count">{{ cards()[column.id].length }}</span></h3>
+          @if (metric(column.id); as text) { <p class="wrb__metric">{{ text }}</p> }
+        </header>
+
+        @if (hint(column.id); as text) {
+          <p class="wrb__hint" [class.wrb__hint--ok]="dropAllowed(column.id)">{{ text }}</p>
+        }
+
+        <ul class="wrb__cards">
+          @for (card of cards()[column.id]; track card.id) {
+            <li
+              class="wrb__card"
+              [attr.data-column]="card.column"
+              [class.wrb__card--dragging]="dragging()?.id === card.id"
+              [attr.draggable]="canDrag(card) ? 'true' : null"
+              (dragstart)="onDragStart($event, card)"
+              (dragend)="onDragEnd()"
+            >
+              <div class="wrb__top">
+                <oc-avatar class="wrb__avatar" [name]="label(cardPatient(card))" size="small" />
+                <div class="wrb__ident">
+                  @if (card.column === 'expected' || card.column === 'waiting' || card.column === 'called') {
+                    <button type="button" class="wrb__name" (click)="open(card)">{{ label(cardPatient(card)) }}</button>
+                  } @else {
+                    <span class="wrb__name wrb__name--static">{{ label(cardPatient(card)) }}</span>
+                  }
+                  <p class="wrb__timeline">
+                    @if (card.column === 'expected') {
+                      RDV {{ timeOf(asExpected(card).appointmentStart) }}
+                    } @else if (card.column === 'waiting' || card.column === 'called') {
+                      RDV {{ timeOf(asQueue(card).appointmentStart) }} · arrivé {{ timeOf(asQueue(card).arrivedAt) }}
+                    } @else if (card.column === 'consultation') {
+                      depuis {{ timeOf(data().currentConsultation!.startedAt) }}
+                    } @else {
+                      RDV {{ timeOf(asDone(card).appointmentStart) }}
+                    }
+                  </p>
+                </div>
+              </div>
+
+              <p class="wrb__chips">
+                @if (card.column === 'expected') {
+                  @if (asExpected(card).followUp) { <span class="wrb__chip">Suivi</span> }
+                  @if (asExpected(card).lateMinutes !== null) { <span class="wrb__chip wrb__chip--late">En retard · {{ minutesLabel(asExpected(card).lateMinutes) }}</span> }
+                } @else if (card.column === 'waiting' || card.column === 'called') {
+                  @if (asQueue(card).followUp) { <span class="wrb__chip">Suivi</span> }
+                  @if (asQueue(card).walkIn) { <span class="wrb__chip">Sans RDV</span> }
+                  @if (asQueue(card).arrivedLate) { <span class="wrb__chip wrb__chip--late">En retard</span> }
+                  <span class="wrb__chip wrb__wait wrb__wait--{{ asQueue(card).waitLevel.toLowerCase() }}">attend {{ minutesLabel(asQueue(card).waitMinutes) }}</span>
+                  @if (card.column === 'called' && asQueue(card).calledAt !== null) { <span class="wrb__chip">Appelé {{ timeOf(asQueue(card).calledAt!) }}</span> }
+                } @else if (card.column === 'consultation') {
+                  <span class="wrb__chip wrb__chip--solid">En cours</span>
+                } @else {
+                  <span class="wrb__chip" [class.wrb__chip--late]="asDone(card).outcome !== 'COMPLETED'">{{ outcome(asDone(card)) }}</span>
+                  @if (asDone(card).durationMinutes !== null) { <span class="wrb__muted">{{ minutesLabel(asDone(card).durationMinutes) }}</span> }
+                }
+              </p>
+
+              @if (mainTarget(card) !== null) {
+                <oc-button class="wrb__main" size="small" variant="outline" [disabled]="store.busy()" (click)="main(card)">{{ mainLabel(card) }}</oc-button>
+              } @else if (card.column === 'consultation' && caps.allows('startConsultation') && consultations.consultationId(); as consultationId) {
+                <a class="wrb__main wrb__link" [routerLink]="['/doctor/consultation', consultationId]">Ouvrir la consultation</a>
+              }
+            </li>
+          } @empty {
+            <li class="wrb__empty">Aucun patient</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</section>

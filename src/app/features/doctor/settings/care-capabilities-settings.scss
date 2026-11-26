@@ -1,0 +1,102 @@
+:host {
+  display: block;
+}
+
+.care-capabilities__context,
+.care-capabilities__guidance,
+.care-capabilities__notice {
+  margin: var(--oc-space-2) 0 var(--oc-space-3);
+  padding: var(--oc-space-3) var(--oc-space-4);
+  border: 1px solid var(--oc-color-border-subtle);
+  border-radius: var(--oc-radius-md);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.care-capabilities__context p,
+.care-capabilities__guidance,
+.care-capabilities__notice p {
+  margin: 0;
+}
+
+.care-capabilities__context {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--oc-space-2);
+  background: var(--oc-color-information-surface);
+  color: var(--oc-color-text-secondary);
+}
+
+.care-capabilities__context oc-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--oc-color-information);
+}
+
+.care-capabilities__guidance {
+  border-inline-start: 3px solid var(--oc-color-brand-primary);
+  background: var(--oc-color-surface-selected);
+  color: var(--oc-color-text-secondary);
+}
+
+.care-capabilities__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oc-space-4);
+}
+
+.care-capabilities__notice--danger {
+  border-color: var(--oc-color-critical);
+  background: var(--oc-color-critical-surface);
+  color: var(--oc-color-critical);
+}
+
+.care-capabilities__list,
+.care-capabilities__loading {
+  display: grid;
+}
+
+.care-capabilities__option--disabled {
+  opacity: 0.62;
+}
+
+.care-capabilities__badge {
+  display: block;
+  margin-top: var(--oc-space-2);
+}
+
+.care-capabilities__skeleton-row {
+  display: grid;
+  gap: var(--oc-space-2);
+  padding: var(--oc-space-4) 0;
+  border-bottom: 1px solid var(--oc-color-border-subtle);
+}
+
+.care-capabilities__actions {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--oc-space-3);
+  padding: var(--oc-space-3) 0;
+  border-top: 1px solid var(--oc-color-border-subtle);
+  color: var(--oc-color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .care-capabilities__notice,
+  .care-capabilities__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .care-capabilities__actions oc-button {
+    align-self: flex-end;
+  }
+}

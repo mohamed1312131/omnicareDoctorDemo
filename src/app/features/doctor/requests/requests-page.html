@@ -1,0 +1,57 @@
+<section class="requests-page">
+  <oc-page-header title="Demandes" description="Gérez vos demandes de rendez-vous planifiés" />
+
+  <div class="requests-page__state" role="note">
+    Les opérations urgentes sont gérées dans l’application mobile OmniCare Médecin.
+  </div>
+
+  @if (appointmentsLoading()) {
+    <div class="requests-page__state" role="status">Chargement des demandes...</div>
+  } @else if (appointmentsError(); as message) {
+    <div class="requests-page__error" role="alert">
+      <span>{{ message }}</span>
+      <oc-button variant="quiet" size="small" (click)="retryAppointments()">Réessayer</oc-button>
+    </div>
+  } @else {
+    <div class="requests-page__list">
+      @for (request of appointmentRequests(); track trackByAppointmentId($index, request)) {
+        <oc-card [title]="request.subject.displayName" [compact]="true">
+          <article class="request-row" (click)="openRequestDetail(request)">
+            <div class="request-row__main">
+              <oc-avatar [name]="request.subject.displayName" size="small" />
+              <div class="request-row__info">
+                <span class="request-row__reason">{{ request.cabinet.name }}</span>
+                <time class="request-row__date">{{ scheduledTime(request) }}</time>
+                <div class="request-row__meta">
+                  <span class="request-row__source">
+                    {{ request.subject.relationship || 'Patient' }}
+                  </span>
+                </div>
+              </div>
+              <oc-status-badge
+                [status]="appointmentStatusOc(request.status)"
+                [customLabel]="appointmentStatusLabel(request.status)"
+              />
+            </div>
+
+            <div class="request-row__actions" (click)="$event.stopPropagation()">
+              @if (request.availableActions.length > 0) {
+                <oc-button variant="primary" size="small" (click)="openRequestDetail(request)">
+                  Répondre
+                </oc-button>
+              }
+            </div>
+          </article>
+        </oc-card>
+      } @empty {
+        <oc-empty-state
+          icon="inbox"
+          title="Aucune demande de rendez-vous"
+          description="Aucune demande en attente pour le moment."
+        />
+      }
+    </div>
+  }
+
+  <app-booking-request-detail-panel #requestPanel />
+</section>

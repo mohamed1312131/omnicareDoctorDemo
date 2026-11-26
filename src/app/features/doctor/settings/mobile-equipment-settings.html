@@ -1,0 +1,74 @@
+<app-settings-card
+  title="Matériel mobile"
+  note="Équipements que vous pouvez emporter lors de vos déplacements."
+>
+  <p class="equipment-settings__context">
+    Sélection de disponibilité uniquement — aucun stock, quantité ou suivi d’inventaire.
+  </p>
+
+  @if (error(); as message) {
+    <div class="equipment-settings__notice equipment-settings__notice--danger" role="alert">
+      <p>{{ message }}</p>
+      @if (authenticationError()) {
+        <oc-button variant="secondary" size="small" (click)="reAuthenticate()">
+          Se reconnecter
+        </oc-button>
+      } @else if (conflict()) {
+        <oc-button variant="secondary" size="small" (click)="reload()">
+          Recharger les données
+        </oc-button>
+      }
+    </div>
+  }
+
+  @if (options().length === 0) {
+    <p class="equipment-settings__empty" role="status">
+      Aucun matériel portable n’est actuellement disponible dans le catalogue.
+    </p>
+  } @else {
+    <fieldset class="equipment-settings__fieldset">
+      <legend class="oc-sr-only">Matériel mobile disponible</legend>
+      @for (definition of options(); track definition.code) {
+        <app-setting-row
+          class="equipment-settings__option"
+          [class.equipment-settings__option--disabled]="
+            !definition.active && !isSelected(definition.code)
+          "
+          [label]="definition.displayName"
+          [help]="
+            'Matériel portable' +
+            (definition.active ? '' : ' · Indisponible pour une nouvelle sélection')
+          "
+          [labelId]="'mobile-equipment-' + definition.code + '-label'"
+          [helpId]="'mobile-equipment-' + definition.code + '-description'"
+        >
+          <oc-checkbox
+            [controlId]="'mobile-equipment-' + definition.code"
+            [labelledBy]="'mobile-equipment-' + definition.code + '-label'"
+            [describedBy]="'mobile-equipment-' + definition.code + '-description'"
+            [checked]="isSelected(definition.code)"
+            [disabled]="saving() || (!definition.active && !isSelected(definition.code))"
+            (checkedChange)="toggle(definition)"
+          />
+        </app-setting-row>
+      }
+    </fieldset>
+  }
+
+  <footer class="equipment-settings__actions">
+    @if (success(); as message) {
+      <span role="status">{{ message }}</span>
+    } @else if (dirty()) {
+      <span>Modifications non enregistrées.</span>
+    }
+    <oc-button
+      variant="primary"
+      size="small"
+      [loading]="saving()"
+      [disabled]="!dirty()"
+      (click)="save()"
+    >
+      Enregistrer le matériel mobile
+    </oc-button>
+  </footer>
+</app-settings-card>

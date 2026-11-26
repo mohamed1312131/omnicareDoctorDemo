@@ -1,0 +1,43 @@
+:host { display: block; max-width: 92rem; margin: 0 auto; }
+.page-stack { display: grid; gap: var(--oc-space-6); }
+.panel { padding: var(--oc-space-6); border: 1px solid var(--oc-color-border-default); border-radius: var(--oc-radius-lg); background: var(--oc-color-surface-card); box-shadow: var(--oc-shadow-card); }
+.panel h2, .panel h3 { margin-top: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--oc-space-3); }
+.toolbar input { flex: 1 1 18rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--oc-space-4); }
+.form-grid .span-2 { grid-column: 1 / -1; }
+.field { display: grid; gap: var(--oc-space-2); }
+.field label { font-weight: var(--oc-font-weight-semibold); }
+.inline-control { display: flex; gap: var(--oc-space-2); align-items: center; }
+.inline-control input { min-width: 0; }
+input, select, textarea { width: 100%; min-height: 44px; padding: var(--oc-space-2) var(--oc-space-3); border: 1px solid var(--oc-color-border-strong); border-radius: var(--oc-radius-md); background: var(--oc-color-surface-card); color: var(--oc-color-text-primary); }
+textarea { min-height: 88px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--oc-color-border-focus); outline-offset: 2px; }
+.field-error, .request-error { color: var(--oc-color-critical); }
+.request-error, .success-message { padding: var(--oc-space-3); border-radius: var(--oc-radius-md); }
+.request-error { background: var(--oc-color-critical-surface); border: 1px solid var(--oc-color-critical); }
+.success-message { color: var(--oc-color-success); background: var(--oc-color-success-surface); border: 1px solid var(--oc-color-success); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--oc-space-3); align-items: center; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: var(--oc-space-3) var(--oc-space-4); border-bottom: 1px solid var(--oc-color-border-default); text-align: left; vertical-align: middle; }
+th { color: var(--oc-color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+td a { color: var(--oc-color-text-link); font-weight: var(--oc-font-weight-semibold); }
+.meta { color: var(--oc-color-text-muted); font-size: 12px; }
+.definition-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--oc-space-5); margin: 0; }
+.definition-grid div { min-width: 0; }
+.definition-grid dt { color: var(--oc-color-text-muted); font-size: 12px; }
+.definition-grid dd { margin: var(--oc-space-1) 0 0; font-weight: var(--oc-font-weight-semibold); overflow-wrap: anywhere; }
+.back-link { color: var(--oc-color-text-link); font-weight: var(--oc-font-weight-semibold); }
+.pagination { display: flex; justify-content: space-between; align-items: center; gap: var(--oc-space-4); flex-wrap: wrap; }
+.pagination-controls { display: flex; align-items: center; gap: var(--oc-space-3); font-size: 12px; color: var(--oc-color-text-muted); }
+.pagination-controls span { white-space: nowrap; }
+.toolbar select { min-width: 10rem; }
+
+/* Destructive account actions are grouped so they never read as part of the read-only profile. */
+.panel--danger { border-color: var(--oc-color-critical); }
+
+/* Verification state is informational, not a status badge: it has no account-level severity. */
+.badge-verified, .badge-unverified { display: inline-block; font-size: 12px; font-weight: var(--oc-font-weight-semibold); padding: 0 var(--oc-space-2); border-radius: var(--oc-radius-md); }
+.badge-verified { color: var(--oc-color-success); background: var(--oc-color-success-surface); }
+.badge-unverified { color: var(--oc-color-text-muted); background: var(--oc-color-critical-surface); }
+@media (max-width: 800px) { .form-grid, .definition-grid { grid-template-columns: 1fr; } .form-grid .span-2 { grid-column: auto; } .inline-control { align-items: stretch; flex-direction: column; } th:nth-child(n+4), td:nth-child(n+4) { display: none; } }

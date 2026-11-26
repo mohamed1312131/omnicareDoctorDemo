@@ -1,0 +1,10 @@
+.wrc__overlay { position: fixed; inset: 0; background: rgb(15 23 42 / 0.45); z-index: 40; }
+.wrb__dialog { position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(30rem, calc(100vw - 2rem)); display: grid; gap: 1rem; padding: 1.25rem; border-radius: var(--oc-radius-lg, 16px); background: var(--oc-surface); box-shadow: 0 20px 50px rgb(15 23 42 / 0.3); }
+.wrb__dialog h3 { margin: 0; }
+.wrb__choices { display: grid; gap: 0.5rem; }
+.wrb__choice { display: grid; gap: 0.125rem; padding: 0.75rem 1rem; text-align: left; border: 1px solid var(--oc-border); border-radius: 10px; background: var(--oc-surface); font: inherit; cursor: pointer; }
+.wrb__choice:disabled { cursor: not-allowed; opacity: 0.6; }
+.wrb__choice--on { border-color: var(--oc-primary); background: var(--oc-primary-tint); }
+.wrb__hint { margin: 0; font-size: 0.8125rem; color: var(--oc-text-muted); }
+.wrb__warning { margin: 0; padding: 0.625rem 0.875rem; border-radius: 10px; background: var(--oc-error-tint); color: var(--oc-error-dark); }
+.wrb__dialog-actions { display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }

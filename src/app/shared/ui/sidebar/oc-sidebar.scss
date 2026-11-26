@@ -1,0 +1,250 @@
+:host {
+  display: contents;
+}
+
+.oc-sidebar {
+  position: sticky;
+  z-index: var(--oc-z-sidebar);
+  inset-block-start: 0;
+  display: grid;
+  width: var(--oc-sidebar-width-expanded);
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--oc-space-4);
+  padding: var(--oc-space-5) var(--oc-space-3) var(--oc-space-3);
+  overflow: hidden;
+  border-inline-end: 1px solid var(--oc-color-border-default);
+  background: var(--oc-color-surface-sidebar);
+  color: var(--oc-color-text-primary);
+  transition: width var(--oc-motion-default) var(--oc-ease-standard);
+}
+
+.oc-sidebar--collapsed {
+  width: var(--oc-sidebar-width-collapsed);
+}
+
+.oc-sidebar__brand {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--oc-space-3);
+  padding-inline: var(--oc-space-2);
+}
+
+.oc-sidebar__brand-mark {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  overflow: hidden;
+}
+
+.oc-sidebar__brand-mark img {
+  width: 36px;
+  height: 36px;
+  max-width: none;
+  transform: scale(1.65);
+}
+.oc-sidebar__brand-name,
+.oc-sidebar__profile-copy {
+  display: grid;
+  min-width: 0;
+}
+.oc-sidebar__brand-name {
+  font-size: 16px;
+  font-weight: var(--oc-font-weight-strong);
+}
+.oc-sidebar__brand-name small,
+.oc-sidebar__profile-copy small {
+  color: var(--oc-color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.oc-sidebar__nav {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.oc-sidebar__nav ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.oc-sidebar__nav > ul {
+  display: grid;
+  gap: var(--oc-space-1);
+}
+
+.oc-sidebar__group-button,
+.oc-sidebar__standalone,
+.oc-sidebar__children a,
+.oc-sidebar__collapse {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--oc-space-3);
+  padding: var(--oc-space-2) var(--oc-space-3);
+  border: 0;
+  border-radius: var(--oc-radius-md);
+  background: transparent;
+  color: var(--oc-color-text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  text-align: start;
+  text-decoration: none;
+  transition:
+    background-color var(--oc-motion-fast) var(--oc-ease-standard),
+    color var(--oc-motion-fast) var(--oc-ease-standard),
+    transform var(--oc-motion-fast) var(--oc-ease-standard);
+}
+
+.oc-sidebar__group-button:hover,
+.oc-sidebar__standalone:hover,
+.oc-sidebar__children a:hover,
+.oc-sidebar__collapse:hover {
+  background: var(--oc-color-surface-hover);
+  color: var(--oc-color-text-primary);
+}
+
+.oc-sidebar__group-button:active,
+.oc-sidebar__standalone:active,
+.oc-sidebar__children a:active,
+.oc-sidebar__collapse:active {
+  transform: scale(0.98);
+}
+
+.oc-sidebar__group-button:focus-visible,
+.oc-sidebar__standalone:focus-visible,
+.oc-sidebar__children a:focus-visible,
+.oc-sidebar__collapse:focus-visible {
+  outline: 3px solid var(--oc-color-border-focus);
+  outline-offset: -2px;
+}
+
+.oc-sidebar__group-button:disabled,
+.oc-sidebar__standalone[aria-disabled='true'],
+.oc-sidebar__children a[aria-disabled='true'] {
+  color: var(--oc-color-text-disabled);
+  cursor: not-allowed;
+}
+.oc-sidebar__group-button > oc-icon,
+.oc-sidebar__standalone > oc-icon {
+  flex: 0 0 20px;
+  font-size: 20px;
+}
+.oc-sidebar__group-button > span {
+  flex: 1;
+}
+.oc-sidebar__chevron {
+  margin-inline-start: auto;
+  font-size: 12px;
+}
+.oc-sidebar__children {
+  display: grid;
+  gap: var(--oc-space-1);
+  padding-block: var(--oc-space-1) var(--oc-space-2);
+}
+.oc-sidebar__children a {
+  padding-inline-start: 44px;
+}
+
+.oc-sidebar__item--active,
+.oc-sidebar__item--parent-active {
+  color: var(--oc-color-text-primary);
+  font-weight: var(--oc-font-weight-semibold);
+}
+
+.oc-sidebar__item--active {
+  background: var(--oc-color-surface-selected);
+}
+.oc-sidebar__item--active::before {
+  position: absolute;
+  inset-block: var(--oc-space-2);
+  inset-inline-start: var(--oc-space-1);
+  width: 3px;
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-color-brand-primary);
+  content: '';
+}
+
+.oc-sidebar__badge {
+  margin-inline-start: auto;
+  color: var(--oc-color-brand-primary);
+  font-variant-numeric: tabular-nums;
+}
+.oc-sidebar__no-results {
+  padding: var(--oc-space-4);
+  color: var(--oc-color-text-muted);
+  font-size: 12px;
+}
+.oc-sidebar__profile {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--oc-space-2);
+  padding: var(--oc-space-3) var(--oc-space-2);
+  border-block-start: 1px solid var(--oc-color-border-subtle);
+}
+.oc-sidebar__avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-color-surface-selected);
+  color: var(--oc-color-brand-primary-active);
+  font-size: 12px;
+  font-weight: var(--oc-font-weight-strong);
+}
+.oc-sidebar__profile-copy {
+  flex: 1;
+}
+.oc-sidebar__profile-copy strong {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.oc-sidebar__profile button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  align-items: center;
+  border: 0;
+  border-radius: var(--oc-radius-md);
+  background: transparent;
+  color: var(--oc-color-text-secondary);
+  cursor: pointer;
+}
+.oc-sidebar__profile button:hover {
+  background: var(--oc-color-surface-hover);
+  color: var(--oc-color-text-primary);
+}
+.oc-sidebar__profile button:focus-visible {
+  outline: 3px solid var(--oc-color-border-focus);
+  outline-offset: 2px;
+}
+.oc-sidebar__collapse {
+  border-block-start: 1px solid var(--oc-color-border-subtle);
+  border-radius: 0;
+}
+.oc-sidebar--collapsed .oc-sidebar__group-button,
+.oc-sidebar--collapsed .oc-sidebar__standalone,
+.oc-sidebar--collapsed .oc-sidebar__collapse {
+  justify-content: center;
+  padding-inline: var(--oc-space-2);
+}
+
+.oc-sidebar--collapsed .oc-sidebar__profile {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding-inline: var(--oc-space-2);
+}

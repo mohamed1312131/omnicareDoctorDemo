@@ -1,0 +1,131 @@
+<nz-modal
+  [nzVisible]="open()"
+  [nzTitle]="dialogTitle()"
+  [nzFooter]="null"
+  [nzClosable]="!saving()"
+  [nzMaskClosable]="!saving()"
+  [nzKeyboard]="!saving()"
+  nzWidth="520px"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form class="rule-form" [formGroup]="form" (ngSubmit)="onSave()">
+      <p class="rule-form__context">
+        <strong>{{ contextLabel() }}</strong>
+      </p>
+
+      <div class="rule-form__row">
+        <label class="rule-form__field" for="scheduleStart">
+          <span>Début</span>
+          <oc-time-field
+            controlId="scheduleStart"
+            formControlName="startTime"
+            [allowClear]="false"
+            [ariaDescribedBy]="
+              form.touched && form.hasError('workingWindowOrder')
+                ? 'individualWorkingWindowError'
+                : null
+            "
+            [invalid]="form.touched && form.hasError('workingWindowOrder')"
+          />
+        </label>
+        <label class="rule-form__field" for="scheduleEnd">
+          <span>Fin</span>
+          <oc-time-field
+            controlId="scheduleEnd"
+            formControlName="endTime"
+            [allowClear]="false"
+            [ariaDescribedBy]="
+              form.touched && form.hasError('workingWindowOrder')
+                ? 'individualWorkingWindowError'
+                : null
+            "
+            [invalid]="form.touched && form.hasError('workingWindowOrder')"
+          />
+        </label>
+      </div>
+      @if (form.touched && form.hasError('workingWindowOrder')) {
+        <p id="individualWorkingWindowError" class="rule-form__error" role="alert">
+          L'heure de début doit précéder l'heure de fin.
+        </p>
+      }
+
+      <div class="rule-form__row">
+        <label class="rule-form__field" for="schedulePauseStart">
+          <span>Début de la pause</span>
+          <oc-time-field
+            controlId="schedulePauseStart"
+            formControlName="pauseStart"
+            ariaDescribedBy="individualPauseErrors"
+            [invalid]="
+              form.touched &&
+              (form.hasError('pausePair') ||
+                form.hasError('pauseOrder') ||
+                form.hasError('pauseOutsideWindow'))
+            "
+          />
+        </label>
+        <label class="rule-form__field" for="schedulePauseEnd">
+          <span>Fin de la pause</span>
+          <oc-time-field
+            controlId="schedulePauseEnd"
+            formControlName="pauseEnd"
+            ariaDescribedBy="individualPauseErrors"
+            [invalid]="
+              form.touched &&
+              (form.hasError('pausePair') ||
+                form.hasError('pauseOrder') ||
+                form.hasError('pauseOutsideWindow'))
+            "
+          />
+        </label>
+      </div>
+      <div id="individualPauseErrors" class="rule-form__errors">
+        @if (form.touched && form.hasError('pausePair')) {
+          <p class="rule-form__error" role="alert">
+            Renseignez les deux heures de pause ou aucune.
+          </p>
+        }
+        @if (form.touched && form.hasError('pauseOrder')) {
+          <p class="rule-form__error" role="alert">Le début de pause doit précéder sa fin.</p>
+        }
+        @if (form.touched && form.hasError('pauseOutsideWindow')) {
+          <p class="rule-form__error" role="alert">
+            La pause doit être entièrement comprise dans la plage de travail.
+          </p>
+        }
+      </div>
+
+      <label class="rule-form__field" for="scheduleDuration">
+        <span>Durée d’une consultation</span>
+        <select id="scheduleDuration" formControlName="slotDurationMinutes">
+          <option [ngValue]="15">15 minutes</option>
+          <option [ngValue]="20">20 minutes</option>
+          <option [ngValue]="30">30 minutes</option>
+          <option [ngValue]="45">45 minutes</option>
+          <option [ngValue]="60">60 minutes</option>
+        </select>
+        <small
+          >Cette durée génère les futurs créneaux libres. Elle ne modifie pas les rendez-vous
+          existants.</small
+        >
+      </label>
+      @if (form.controls.slotDurationMinutes.hasError('unsupportedSlotDuration')) {
+        <p class="rule-form__error" role="alert">
+          Choisissez une durée de créneau prise en charge.
+        </p>
+      }
+
+      @if (saveError(); as message) {
+        <p class="rule-form__error" role="alert">{{ message }}</p>
+      }
+
+      <div class="rule-form__actions">
+        <oc-button type="button" variant="secondary" [disabled]="saving()" (click)="close()">
+          Annuler
+        </oc-button>
+        <oc-button type="submit" variant="primary" [loading]="saving()"> Enregistrer </oc-button>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

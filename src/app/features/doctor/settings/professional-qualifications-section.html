@@ -1,0 +1,209 @@
+<div class="qualifications">
+  @if (authError(); as message) {
+    <div class="qualifications__notice qualifications__notice--danger" role="alert">
+      <p>{{ message }}</p>
+      <oc-button variant="secondary" size="small" (click)="reAuthenticate()">
+        Se reconnecter
+      </oc-button>
+    </div>
+  }
+
+  @if (success(); as message) {
+    <p class="qualifications__notice qualifications__notice--success" role="status">
+      {{ message }}
+    </p>
+  }
+
+  <app-settings-card title="Formation">
+    <oc-button
+      settingsCardAction
+      variant="secondary"
+      size="small"
+      leadingIcon="plus"
+      (click)="add('education')"
+    >
+      Ajouter une formation
+    </oc-button>
+
+    @if (educationLoading()) {
+      <div
+        class="qualifications__skeleton-list"
+        role="status"
+        aria-label="Chargement des formations"
+      >
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    } @else if (educationError(); as message) {
+      <div class="qualifications__inline-error" role="alert">
+        <p>{{ message }}</p>
+        <oc-button variant="secondary" size="small" (click)="loadEducation()">
+          Réessayer
+        </oc-button>
+      </div>
+    } @else if (education().length === 0) {
+      <oc-empty-state
+        icon="requests"
+        title="Aucune formation renseignée"
+        description="Ajoutez vos diplômes et votre parcours académique."
+      >
+        <oc-button variant="secondary" size="small" leadingIcon="plus" (click)="add('education')">
+          Ajouter une formation
+        </oc-button>
+      </oc-empty-state>
+    } @else {
+      <ul class="qualifications__list" aria-label="Formations">
+        @for (entry of education(); track entry.id) {
+          <li class="qualifications__item">
+            <div class="qualifications__content">
+              <p class="qualifications__title">{{ entry.qualification }}</p>
+              <p>{{ entry.institution }}</p>
+              @if (entry.fieldOfStudy || entry.completionYear) {
+                <p class="qualifications__meta">
+                  @if (entry.fieldOfStudy) {
+                    <span>{{ entry.fieldOfStudy }}</span>
+                  }
+                  @if (entry.fieldOfStudy && entry.completionYear) {
+                    <span aria-hidden="true">·</span>
+                  }
+                  @if (entry.completionYear) {
+                    <span>Obtenu en {{ entry.completionYear }}</span>
+                  }
+                </p>
+              }
+            </div>
+            <app-settings-more-menu
+              class="qualifications__actions"
+              [label]="'Actions pour ' + entry.qualification"
+              [items]="[
+                { id: 'edit', label: 'Modifier' },
+                { id: 'delete', label: 'Supprimer', destructive: true },
+              ]"
+              (chosen)="
+                $event === 'edit' ? edit('education', entry) : requestDelete('education', entry)
+              "
+            />
+          </li>
+        }
+      </ul>
+    }
+  </app-settings-card>
+
+  <app-settings-card title="Certifications">
+    <oc-button
+      settingsCardAction
+      variant="secondary"
+      size="small"
+      leadingIcon="plus"
+      (click)="add('certification')"
+    >
+      Ajouter une certification
+    </oc-button>
+
+    @if (certificationLoading()) {
+      <div
+        class="qualifications__skeleton-list"
+        role="status"
+        aria-label="Chargement des certifications"
+      >
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    } @else if (certificationError(); as message) {
+      <div class="qualifications__inline-error" role="alert">
+        <p>{{ message }}</p>
+        <oc-button variant="secondary" size="small" (click)="loadCertifications()">
+          Réessayer
+        </oc-button>
+      </div>
+    } @else if (certifications().length === 0) {
+      <oc-empty-state
+        icon="coverage"
+        title="Aucune certification renseignée"
+        description="Ajoutez les certifications utiles à votre activité professionnelle."
+      >
+        <oc-button
+          variant="secondary"
+          size="small"
+          leadingIcon="plus"
+          (click)="add('certification')"
+        >
+          Ajouter une certification
+        </oc-button>
+      </oc-empty-state>
+    } @else {
+      <ul class="qualifications__list" aria-label="Certifications">
+        @for (entry of certifications(); track entry.id) {
+          <li class="qualifications__item">
+            <div class="qualifications__content">
+              <p class="qualifications__title">{{ entry.name }}</p>
+              @if (entry.issuer) {
+                <p>{{ entry.issuer }}</p>
+              }
+              @if (entry.issuedYear || entry.expiryDate) {
+                <p class="qualifications__meta">
+                  @if (entry.issuedYear) {
+                    <span>Délivrée en {{ entry.issuedYear }}</span>
+                  }
+                  @if (entry.issuedYear && entry.expiryDate) {
+                    <span aria-hidden="true">·</span>
+                  }
+                  @if (entry.expiryDate) {
+                    <span>Expire le {{ entry.expiryDate }}</span>
+                  }
+                </p>
+              }
+            </div>
+            <app-settings-more-menu
+              class="qualifications__actions"
+              [label]="'Actions pour ' + entry.name"
+              [items]="[
+                { id: 'edit', label: 'Modifier' },
+                { id: 'delete', label: 'Supprimer', destructive: true },
+              ]"
+              (chosen)="
+                $event === 'edit' ? edit('certification', entry) : requestDelete('certification', entry)
+              "
+            />
+          </li>
+        }
+      </ul>
+    }
+  </app-settings-card>
+
+  <app-professional-qualification-dialog
+    [open]="dialogOpen()"
+    [kind]="dialogKind()"
+    [entry]="dialogEntry()"
+    [nextDisplayOrder]="nextDisplayOrder(dialogKind())"
+    [submitting]="dialogSaving()"
+    [error]="dialogError()"
+    [conflict]="dialogConflict()"
+    (dismissed)="closeDialog()"
+    (submitted)="saveQualification($event)"
+    (refreshRequested)="refreshAfterConflict()"
+  />
+
+  <oc-confirm-dialog
+    [open]="deleteTarget() !== null"
+    [title]="deleteTitle()"
+    [message]="deleteMessage()"
+    confirmLabel="Supprimer"
+    cancelLabel="Annuler"
+    [destructive]="true"
+    [loading]="deleting()"
+    (confirm)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+
+  @if (deleteError(); as message) {
+    <div class="qualifications__notice qualifications__notice--danger" role="alert">
+      <p>{{ message }}</p>
+      @if (deleteConflict() !== null) {
+        <oc-button variant="secondary" size="small" (click)="refreshAfterDeleteConflict()">
+          Recharger les données
+        </oc-button>
+      }
+    </div>
+  }
+</div>

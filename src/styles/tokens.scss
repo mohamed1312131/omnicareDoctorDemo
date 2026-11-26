@@ -1,0 +1,148 @@
+// OmniCare design tokens: the single source of truth for colour, type, spacing,
+// radius and elevation. Semantic tokens (`--oc-color-*`) in
+// themes/_omnicare-light.scss alias these values; feature code should consume the
+// semantic tokens, or these primitives when no semantic token fits.
+//
+// NG-ZORRO's compile-time Less theme cannot read CSS custom properties, so
+// styles/vendor/ng-zorro-theme.less duplicates the handful of values it needs.
+// Keep both files in sync.
+
+// The Plus Jakarta Sans font files are loaded from
+// node_modules/@fontsource-variable/plus-jakarta-sans via angular.json `styles`.
+
+:root {
+  // ── Brand ─────────────────────────────────────────────────────────────
+  --oc-primary: #1fbf9a;
+  --oc-primary-dark: #0f6f73;
+  --oc-accent: #6be3b2;
+
+  // ── Surfaces & text (ADR-013: white page, white cards, hairline borders) ─
+  --oc-bg: #ffffff;
+  --oc-surface: #ffffff;
+  --oc-text-strong: #17231f;
+  --oc-text: #34463f;
+  --oc-text-muted: #5f6d68; // ≥ 4.76:1 on every ADR-013 surface (was #64766f, 4.41:1 on the old grey)
+  --oc-border: #e3e8e6;
+
+  // ── Feedback ──────────────────────────────────────────────────────────
+  --oc-error: #ef4444;
+  --oc-error-dark: #b91c1c;
+  --oc-violet: #8b5cf6;
+  --oc-violet-dark: #6d28d9;
+  --oc-amber: #f59e0b;
+  --oc-amber-dark: #92400e;
+
+  // ── Neutral greys ─────────────────────────────────────────────────────
+  // ADR-013: grey-50 is the one tile grey (inner tiles, table headers); grey-100 is the
+  // hover / pressed step and the segmented track.
+  --oc-grey-50: #f7f9f8;
+  --oc-grey-100: #f1f4f3;
+  --oc-grey-200: #e2e6ea;
+  --oc-grey-300: #ced4da;
+  --oc-grey-400: #9aa4ad;
+  --oc-grey-500: #6b7680;
+  --oc-grey-600: #4b555e;
+  --oc-grey-700: #343a40;
+
+  // ── Light tints (backgrounds for tags, cards, selected rows) ──────────
+  --oc-primary-tint: #e6f8f3;
+  --oc-primary-dark-tint: #e3f0f0;
+  --oc-accent-tint: #ecfbf4;
+  --oc-error-tint: #fdecec;
+  --oc-violet-tint: #f1ebfe;
+  --oc-amber-tint: #fef4e2;
+  --oc-grey-tint: #edf1ef;
+
+  // ── Colour roles (ADR-014): one colour = one meaning ───────────────────
+  // tint = background, strong = dots / icons / fills (never the only signal: always with text),
+  // text = label colour (≥ 5.39:1 on its tint). No blue for statuses.
+  --oc-tone-neutral-tint: #ffffff; // neutral is outlined: pair with --oc-tone-neutral-line
+  --oc-tone-neutral-line: #e3e8e6;
+  --oc-tone-neutral-strong: #a3afaa;
+  --oc-tone-neutral-text: #34463f;
+  --oc-tone-positive-tint: #e6f8f3;
+  --oc-tone-positive-strong: #1fbf9a;
+  --oc-tone-positive-text: #0f6f73;
+  --oc-tone-attention-tint: #fef4e2;
+  --oc-tone-attention-strong: #f59e0b;
+  --oc-tone-attention-text: #92400e;
+  --oc-tone-danger-tint: #fdecec;
+  --oc-tone-danger-strong: #ef4444;
+  --oc-tone-danger-text: #b91c1c;
+  --oc-tone-live-tint: #f1ebfe; // « En cours » / current consultation only
+  --oc-tone-live-strong: #8b5cf6;
+  --oc-tone-live-text: #6d28d9;
+
+  // ── Clinical record visual language (G-1 P2e; see docs/ui-guidelines.md §8) ──
+  // ADR-013: the page and cards are white and separated by hairline borders; the only grey
+  // surface is the tile. Each kind of medical information has one tint (background) + one text
+  // colour of the same hue, all ≥ 4.5:1.
+  --oc-ink: #16202a;
+  --oc-ink-secondary: #4a5562;
+  --oc-hairline: #e6eae8;
+  --oc-tile: #f7f9f8;
+  --oc-shadow-soft: none; // ADR-013: no shadow on cards that sit on the page
+  --oc-radius-card: 20px;
+  --oc-radius-tile: 16px;
+  --oc-radius-icon: 12px;
+  --oc-radius-tag: 8px;
+  --oc-font-weight-heavy: 800;
+  --oc-tab-underline: #1fbf9a;
+  --oc-info-blood-tint: #fdecec;
+  --oc-info-blood: #c0362c;
+  --oc-info-allergy-tint: #fff4e5;
+  --oc-info-allergy: #7a2e0e;
+  --oc-info-allergy-icon: #b54708;
+  --oc-info-history-tint: #f1edfe;
+  --oc-info-history: #5b3cc4;
+  --oc-info-care-tint: #e6f8f2;
+  --oc-info-care: #0b4f52;
+  --oc-info-care-icon: #0f6f73;
+  --oc-info-current-tint: #f1edfe;
+  --oc-info-current: #3b2a86;
+
+  // ── Typography (scale taken from the doctor home page) ─────────────────
+  --oc-font-family:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --oc-text-display-size: 32px;
+  --oc-text-display-weight: 700;
+  --oc-text-display-line-height: 1.15;
+  --oc-text-h1-size: 24px;
+  --oc-text-h1-weight: 700;
+  --oc-text-h1-line-height: 32px;
+  --oc-text-h2-size: 20px;
+  --oc-text-h2-weight: 700;
+  --oc-text-h2-line-height: 1.2;
+  --oc-text-h3-size: 16px;
+  --oc-text-h3-weight: 600;
+  --oc-text-h3-line-height: 1.35;
+  --oc-text-body-size: 14px;
+  --oc-text-body-weight: 400;
+  --oc-text-body-line-height: 20px;
+  --oc-text-small-size: 13px;
+  --oc-text-small-weight: 500;
+  --oc-text-small-line-height: 1.45;
+  --oc-text-caption-size: 12px;
+  --oc-text-caption-weight: 500;
+  --oc-text-caption-line-height: 1.45;
+
+  // ── Spacing (4 px base) ───────────────────────────────────────────────
+  --oc-space-1: 4px;
+  --oc-space-2: 8px;
+  --oc-space-3: 12px;
+  --oc-space-4: 16px;
+  --oc-space-6: 24px;
+  --oc-space-8: 32px;
+  --oc-space-12: 48px;
+
+  // ── Radius ────────────────────────────────────────────────────────────
+  --oc-radius-sm: 6px;
+  --oc-radius-md: 10px;
+  --oc-radius-lg: 16px;
+  --oc-radius-pill: 999px;
+
+  // ── Elevation ─────────────────────────────────────────────────────────
+  --oc-shadow-sm: 0 1px 2px rgb(23 35 31 / 6%);
+  --oc-shadow-md: 0 8px 24px rgb(23 35 31 / 10%);
+}

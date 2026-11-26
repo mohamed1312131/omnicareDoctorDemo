@@ -1,0 +1,173 @@
+<div class="doctor-layout">
+  <app-doctor-sidebar
+    class="doctor-shell__desktop-sidebar"
+    [items]="navigation()"
+    [activeId]="activeNav()"
+    [(collapsed)]="sidebarCollapsed"
+    [profile]="sidebarProfile()"
+    [labels]="sidebarLabels"
+    [expandedGroups]="expandedNavigationGroups()"
+    [notificationBadge]="notificationUnread()"
+    (profileMenu)="logout()"
+  ></app-doctor-sidebar>
+
+  <div class="doctor-shell">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button
+          type="button"
+          class="topbar-menu"
+          aria-label="Ouvrir la navigation"
+          (click)="mobileNavigationOpen.set(true)"
+        >
+          <oc-icon name="menu" />
+        </button>
+        @if (!isSecretary()) {
+          <button
+            type="button"
+            class="topbar-button topbar-button--lookup"
+            aria-label="Rechercher un patient"
+            #lookupTrigger
+            (click)="openLookup()"
+          >
+            <nz-icon nzType="search" aria-hidden="true" />
+            <span>Rechercher un patient</span>
+          </button>
+        }
+      </div>
+      @if (!isSecretary()) {
+        <div class="topbar__right">
+          <span
+            class="topbar__realtime topbar__realtime--{{ realtimeHealth() }}"
+            role="status"
+            [attr.aria-label]="realtimeLabel()"
+          >
+            <span class="topbar__realtime-dot" aria-hidden="true"></span>
+            {{ realtimeLabel() }}
+          </span>
+          <oc-popover
+            [open]="notificationPanelOpen()"
+            label="Notifications"
+            [triggerLabel]="notificationTriggerLabel()"
+            triggerAppearance="icon"
+            align="end"
+            [sideOffset]="8"
+            width="min(400px, calc(100vw - 32px))"
+            (openChange)="setNotificationPanelOpen($event)"
+          >
+            <span ocPopoverTrigger class="notification-trigger-content" aria-hidden="true">
+              <nz-icon nzType="bell" />
+              @if (notificationUnread() > 0) {
+                <span class="topbar-icon-btn__badge">{{ notificationUnread() }}</span>
+              }
+            </span>
+
+            <div class="notification-panel">
+              <header class="notification-panel__head">
+                <h2>Notifications</h2>
+                @if (notificationUnread() > 0) {
+                  <button
+                    type="button"
+                    class="text-button"
+                    [disabled]="notificationUpdating()"
+                    (click)="markAllNotificationsRead()"
+                  >
+                    Tout marquer comme lu
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="notification-panel__close"
+                  aria-label="Fermer les notifications"
+                  (click)="closeNotificationPanel()"
+                >
+                  <oc-icon name="close" />
+                </button>
+              </header>
+              @if (notificationDestinationMessage(); as message) {
+                <p class="notification-panel__empty" role="alert">{{ message }}</p>
+              }
+              @if (notificationError() && notifications().length === 0) {
+                <p class="notification-panel__empty" role="alert">{{ notificationError() }}</p>
+              } @else if (notificationLoading()) {
+                <p class="notification-panel__empty" role="status">Chargement...</p>
+              } @else if (notifications().length === 0) {
+                <p class="notification-panel__empty">Aucune notification.</p>
+              } @else {
+                <ul class="notification-list">
+                  @for (item of notifications(); track item.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="notification-item"
+                        [class.notification-item--unread]="!item.read"
+                        (click)="openNotification(item)"
+                      >
+                        <strong>{{ item.titleFr }}</strong>
+                        <span>{{ item.bodyFr }}</span>
+                        <time [attr.datetime]="item.createdAt">{{
+                          formatNotificationTime(item.createdAt)
+                        }}</time>
+                      </button>
+                    </li>
+                  }
+                </ul>
+                @if (notificationError(); as message) {
+                  <p class="notification-panel__empty" role="alert">{{ message }}</p>
+                }
+                @if (notifications().length < notificationTotal()) {
+                  <button
+                    type="button"
+                    class="text-button notification-panel__more"
+                    [disabled]="notificationLoadingMore()"
+                    (click)="loadMoreNotifications()"
+                  >
+                    {{ notificationLoadingMore() ? 'Chargement...' : 'Voir plus' }}
+                  </button>
+                }
+              }
+            </div>
+          </oc-popover>
+          <span
+            class="topbar__avatar"
+            [attr.aria-label]="sidebarProfile().name"
+            [attr.title]="sidebarProfile().name"
+          >
+            {{ topbarInitials() }}
+          </span>
+        </div>
+      }
+    </header>
+
+    <main class="workspace" [class.workspace--wide]="wideWorkspace()">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<oc-sheet
+  [open]="mobileNavigationOpen()"
+  side="left"
+  title="Navigation"
+  [backdropDismissible]="true"
+  (dismissed)="mobileNavigationOpen.set(false)"
+>
+  <app-doctor-sidebar
+    [items]="navigation()"
+    [activeId]="activeNav()"
+    [(mobileOpen)]="mobileNavigationOpen"
+    [profile]="sidebarProfile()"
+    [labels]="sidebarLabels"
+    [expandedGroups]="expandedNavigationGroups()"
+    [notificationBadge]="notificationUnread()"
+    (profileMenu)="logout()"
+  ></app-doctor-sidebar>
+</oc-sheet>
+
+@if (!isSecretary()) {
+  <app-patient-lookup-dialog
+    [open]="lookupOpen()"
+    (selected)="lookupSelected($event)"
+    (dismissed)="closeLookup()"
+  />
+}

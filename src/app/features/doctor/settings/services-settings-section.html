@@ -1,0 +1,111 @@
+<div class="services-settings">
+  <app-care-capabilities-settings
+    [activeCabinetStatus]="activeCabinetStatus()"
+    (capabilitiesChange)="capabilities.set($event)"
+    (revisionCommitted)="onCapabilityRevisionCommitted($event)"
+  />
+
+  <app-urgent-care-configuration-settings
+    [activeCabinetStatus]="activeCabinetStatus()"
+    [capabilities]="capabilities()"
+    [committedCapabilities]="committedCapabilities()"
+    [capabilitySelectionLoaded]="capabilitySelectionLoaded()"
+    [capabilitySelectionUnavailable]="capabilitySelectionUnavailable()"
+    (dirtyChange)="urgentConfigurationDirtyChange.emit($event)"
+    (revisionCommitted)="onUrgentRevisionCommitted($event)"
+  />
+
+  <app-urgent-care-readiness-settings />
+
+  @if (equipmentLoading()) {
+    <app-settings-card
+      title="Matériel mobile"
+      note="Équipements que vous pouvez emporter lors de vos déplacements."
+    >
+      <div
+        class="services-settings__equipment-skeleton"
+        role="status"
+        aria-label="Chargement du catalogue et du matériel mobile"
+      >
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    </app-settings-card>
+  } @else if (equipmentError(); as message) {
+    <app-settings-card title="Matériel mobile">
+      <div class="services-settings__notice" role="alert">
+        <p>{{ message }}</p>
+        @if (equipmentAuthenticationError()) {
+          <oc-button variant="secondary" size="small" (click)="reAuthenticate()">
+            Se reconnecter
+          </oc-button>
+        } @else {
+          <oc-button variant="secondary" size="small" (click)="loadEquipmentOverview()">
+            Réessayer
+          </oc-button>
+        }
+      </div>
+    </app-settings-card>
+  } @else if (equipmentOverview(); as overview) {
+    <app-mobile-equipment-settings
+      [overview]="overview"
+      (reloadRequested)="loadEquipmentOverview()"
+    />
+  }
+
+  <section class="services-settings__cabinets" aria-labelledby="cabinet-services-title">
+    @if (locationsLoading() || locationsError() !== null || locations().length === 0) {
+      <app-settings-card
+        title="Configuration des cabinets"
+        note="Le matériel et la couverture sont configurés séparément pour chaque cabinet."
+      >
+        @if (locationsLoading()) {
+          <div
+            class="services-settings__cabinet-skeletons"
+            role="status"
+            aria-label="Chargement des cabinets"
+          >
+            @for (item of [1, 2]; track item) {
+              <div class="services-settings__cabinet-skeleton" aria-hidden="true">
+                <oc-skeleton />
+                <oc-skeleton />
+              </div>
+            }
+          </div>
+        } @else if (locationsError(); as message) {
+          <div class="services-settings__notice" role="alert">
+            <p>{{ message }}</p>
+            @if (locationsAuthenticationError()) {
+              <oc-button variant="secondary" size="small" (click)="reAuthenticate()">
+                Se reconnecter
+              </oc-button>
+            } @else {
+              <oc-button variant="secondary" size="small" (click)="loadLocations()">
+                Réessayer
+              </oc-button>
+            }
+          </div>
+        } @else {
+          <oc-empty-state
+            icon="environment"
+            title="Aucun cabinet actif"
+            description="Ajoutez ou activez un cabinet pour configurer son matériel et sa couverture."
+          />
+        }
+      </app-settings-card>
+    } @else {
+      <header class="services-settings__cabinets-header">
+        <h3 id="cabinet-services-title">Configuration des cabinets</h3>
+        <p>Le matériel et la couverture sont configurés séparément pour chaque cabinet.</p>
+      </header>
+      <div class="services-settings__cabinet-list">
+        @for (location of locations(); track location.id) {
+          <app-cabinet-service-config
+            [location]="location"
+            [catalog]="equipmentOverview()?.catalog ?? []"
+          />
+        }
+      </div>
+    }
+  </section>
+</div>

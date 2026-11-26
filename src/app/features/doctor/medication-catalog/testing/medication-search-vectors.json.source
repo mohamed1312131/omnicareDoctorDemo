@@ -1,0 +1,6 @@
+# Byte copy of the shared G-10 medication search vectors (JSON has no comments, so the header lives here).
+# source: OmniCare-BackEnd/docs/contracts/medication-search-vectors.json
+# sha256: d655fdb05db4d06cb925deee52f326e7320537988fdcc3ac82971c971d6307b6
+# bytes: 18813
+# copied: 2026-11-20 (version 1, G-10 C6b)
+# When the source changes: copy it byte for byte, then update the sha256 line. medication-search.spec.ts fails until both match.

@@ -1,0 +1,28 @@
+@if (store.closing(); as dialog) {
+  <div class="wrc__overlay" (click)="close()"></div>
+  <div class="wrb__dialog wrc__dialog" role="dialog" aria-modal="true" aria-labelledby="wrb-dialog-title">
+    <h3 id="wrb-dialog-title">{{ name(dialog.entry) }} : absent ou annulé ?</h3>
+    <div class="wrb__choices">
+      <button type="button" class="wrb__choice" [class.wrb__choice--on]="dialog.choice === 'absent'" [disabled]="!dialog.entry.canMarkAbsent" (click)="choose('absent')">
+        <strong>Absent</strong>
+        <span>Le patient ne s’est pas présenté. Vous pourrez annuler jusqu’à la fin de la journée.</span>
+      </button>
+      @if (!dialog.entry.canMarkAbsent) { <p class="wrb__hint">{{ slotStartHint(dialog.entry) }}</p> }
+      @if (caps.allows('cancelAppointment')) {
+        <button type="button" class="wrb__choice" [class.wrb__choice--on]="dialog.choice === 'cancel'" (click)="choose('cancel')">
+          <strong>Annulé par le patient</strong>
+          <span>Le patient a demandé l’annulation du rendez-vous.</span>
+        </button>
+      }
+    </div>
+    @if (dialog.choice === 'cancel') {
+      <p class="wrb__warning" role="alert">Cette action est irréversible : le rendez-vous sera annulé et le patient sera prévenu.</p>
+    }
+    <div class="wrb__dialog-actions">
+      <oc-button variant="secondary" [disabled]="store.busy()" (click)="close()">Retour</oc-button>
+      <oc-button [variant]="dialog.choice === 'cancel' ? 'destructive' : 'primary'" [disabled]="dialog.choice === null || store.busy()" (click)="confirm()">
+        {{ dialog.choice === 'cancel' ? 'Annuler le rendez-vous' : 'Marquer absent' }}
+      </oc-button>
+    </div>
+  </div>
+}

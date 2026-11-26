@@ -1,0 +1,69 @@
+// ADR-014 colour roles: tinted pill per tone; neutral is outlined, never grey-filled.
+.oc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oc-space-1);
+  width: fit-content;
+  min-height: 22px;
+  padding: 2px var(--oc-space-2);
+  border: 1px solid var(--oc-status-line, transparent);
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-status-tint);
+  color: var(--oc-status-text);
+  font-size: 12px;
+  font-weight: var(--oc-font-weight-medium);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.oc-status__label {
+  display: inline;
+}
+
+.oc-status__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-status-strong);
+}
+
+.oc-status--neutral {
+  --oc-status-tint: var(--oc-tone-neutral-tint);
+  --oc-status-strong: var(--oc-tone-neutral-strong);
+  --oc-status-text: var(--oc-tone-neutral-text);
+  --oc-status-line: var(--oc-tone-neutral-line);
+}
+.oc-status--positive {
+  --oc-status-tint: var(--oc-tone-positive-tint);
+  --oc-status-strong: var(--oc-tone-positive-strong);
+  --oc-status-text: var(--oc-tone-positive-text);
+}
+.oc-status--attention {
+  --oc-status-tint: var(--oc-tone-attention-tint);
+  --oc-status-strong: var(--oc-tone-attention-strong);
+  --oc-status-text: var(--oc-tone-attention-text);
+}
+.oc-status--danger {
+  --oc-status-tint: var(--oc-tone-danger-tint);
+  --oc-status-strong: var(--oc-tone-danger-strong);
+  --oc-status-text: var(--oc-tone-danger-text);
+}
+.oc-status--live {
+  --oc-status-tint: var(--oc-tone-live-tint);
+  --oc-status-strong: var(--oc-tone-live-strong);
+  --oc-status-text: var(--oc-tone-live-text);
+}
+
+.oc-status--struck .oc-status__label {
+  text-decoration: line-through;
+}
+
+.oc-status--strong {
+  border-color: currentColor;
+  font-weight: var(--oc-font-weight-semibold);
+}
+
+.oc-status--strong .oc-status__dot {
+  width: 7px;
+  height: 7px;
+}

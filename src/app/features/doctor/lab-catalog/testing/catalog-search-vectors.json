@@ -1,0 +1,753 @@
+{
+  "$comment": [
+    "G-6 shared search vectors: the Angular and Flutter lab searches must return exactly 'expected' (codes, in order) for every case.",
+    "Spec: OmniCare-BackEnd/docs/architecture/clinical-catalogues-v1.0.md section 7.3, amended by G-6 B4c (short names, match position). Reference implementation: OmniCare-FrontEnd/src/app/features/doctor/lab-catalog/lab-catalog-search.ts.",
+    "The catalogue below is TEST DATA (illustrative labels, short names and codes), not the official JORT list. BEB000070 and BEB000071 carry their JORT 94-2025 wording because they reproduce a real ranking problem.",
+    "Copies must be byte-identical; each copy is checked by sha256 (Angular: src/app/features/doctor/lab-catalog/testing/catalog-search-vectors.json.source).",
+    "Version 2 (2026-11-20): 'shortNames' per case, short name in the haystack, short-name prefix +35, match position then displayed-name length as tie-breakers. Flutter must move to version 2."
+  ],
+  "name": "catalog-search-vectors",
+  "version": 2,
+  "algorithm": {
+    "normalise": [
+      "Unicode NFD",
+      "remove combining marks (general category Mn)",
+      "lower case (locale-independent)",
+      "fold ligatures: 'œ' -> 'oe', 'æ' -> 'ae'",
+      "replace every run of white space with one space, then trim"
+    ],
+    "haystack": "normalised label, the normalised short name 's' (only when the case has shortNames=true and the act has one), each normalised alias and the normalised code, joined by '\\n' (a token never matches across two parts)",
+    "displayedName": "the short name 's' when the case has shortNames=true and the act has one, otherwise the label 'l'",
+    "match": "split the normalised query on ' '; every token must be a substring of the haystack (AND). An empty normalised query returns no act.",
+    "score": {
+      "exactAlias": 100,
+      "aliasPrefixOtherwise": 40,
+      "shortNamePrefix": 35,
+      "labelPrefix": 30,
+      "codePrefix": 30,
+      "inMyFrequent": 15,
+      "note": "Each prefix test uses the whole normalised query. 'aliasPrefixOtherwise' applies only when no alias is exactly equal. Bonuses add up. An act that matches with score 0 is still returned."
+    },
+    "order": [
+      "score, high first",
+      "match position: the smallest index (UTF-16 code units) at which any query token occurs in the normalised displayed name, earliest first; an act whose displayed name contains no token comes after every act that has a position",
+      "length of the normalised displayed name in UTF-16 code units, short first",
+      "code, plain character order"
+    ],
+    "limit": 8,
+    "freeTextRow": "The UI adds 'Ajouter « … » (hors nomenclature)' after the acts. Its text is the raw query with white space collapsed and trimmed (accents and case kept); it is offered only for 2 to 200 characters (code points), otherwise null."
+  },
+  "catalog": {
+    "releaseId": "vectors-release-1",
+    "acts": [
+      {
+        "c": "BEB000070",
+        "l": "Hémogramme ou NFS (Numération et Formule Sanguine) : Numération des hématies, des leucocytes et des plaquettes, dosage de l'hémoglobine, mesure de l'hématocrite et détermination des constantes érythrocytaires et de la formule leucocytaire (automatique ou microscopique). Cet examen comprend obligatoirement un contrôle sur frottis sanguin en cas d'anomalie.",
+        "s": "Hémogramme (NFS)",
+        "f": "Hématologie"
+      },
+      {
+        "c": "BEB000071",
+        "l": "Examen d'un frottis de sang à la recherche de cellules anormales (blastes, schizocytes). Non cumulable avec la NFS",
+        "f": "Hématologie"
+      },
+      {
+        "c": "BEB000075",
+        "l": "Hémogramme sans numération des plaquettes",
+        "f": "Hématologie"
+      },
+      {
+        "c": "BEB000080",
+        "l": "Numération des plaquettes",
+        "f": "Hématologie"
+      },
+      {
+        "c": "BEB000110",
+        "l": "Vitesse de sédimentation (VS)",
+        "f": "Hématologie"
+      },
+      {
+        "c": "BEB000210",
+        "l": "Groupage sanguin ABO et Rhésus",
+        "f": "Hématologie"
+      },
+      {
+        "c": "BBB010010",
+        "l": "Glycémie à jeun",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BBB010020",
+        "l": "Glycémie post-prandiale",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BBB010030",
+        "l": "Glycosurie",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BBB010150",
+        "l": "Hémoglobine glyquée (HbA1c)",
+        "s": "HbA1c",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BBB020010",
+        "l": "Créatinine sanguine",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BBB020030",
+        "l": "Urée sanguine",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BBB030040",
+        "l": "Ionogramme sanguin (sodium, potassium, chlore)",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BCB000630",
+        "l": "Cholestérol total",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BCB000580",
+        "l": "Triglycérides",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BCB000601",
+        "l": "Cholestérol HDL",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BCB002110",
+        "l": "Cholestérol LDL (calculé)",
+        "f": "Biochimie"
+      },
+      {
+        "c": "BHB000310",
+        "l": "TSH (thyréostimuline)",
+        "s": "TSH",
+        "f": "Hormonologie"
+      },
+      {
+        "c": "BHB000320",
+        "l": "T4 libre (FT4)",
+        "f": "Hormonologie"
+      },
+      {
+        "c": "BHB000330",
+        "l": "T3 libre (FT3)",
+        "f": "Hormonologie"
+      },
+      {
+        "c": "BHB000450",
+        "l": "Œstradiol",
+        "f": "Hormonologie"
+      },
+      {
+        "c": "BIB000120",
+        "l": "Protéine C réactive (CRP)",
+        "s": "CRP",
+        "f": "Immunologie"
+      },
+      {
+        "c": "BMB000510",
+        "l": "Examen cytobactériologique des urines (ECBU)",
+        "s": "ECBU",
+        "f": "Microbiologie"
+      },
+      {
+        "c": "APB000015",
+        "l": "Examen anatomopathologique d'une biopsie",
+        "f": "Anatomie et cytologie pathologiques"
+      }
+    ],
+    "aliases": [
+      {
+        "a": "nfs",
+        "c": "BEB000070"
+      },
+      {
+        "a": "gaj",
+        "c": "BBB010010"
+      },
+      {
+        "a": "hba1c",
+        "c": "BBB010150"
+      },
+      {
+        "a": "tsh us",
+        "c": "BHB000310"
+      },
+      {
+        "a": "crp",
+        "c": "BIB000120"
+      },
+      {
+        "a": "glycemie",
+        "c": "BBB010010"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "nfs: exact alias first",
+      "query": "nfs",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "nfs"
+    },
+    {
+      "name": "NFS in capitals",
+      "query": "NFS",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "NFS"
+    },
+    {
+      "name": "nfs without aliases (D5): found in the label",
+      "query": "nfs",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "nfs"
+    },
+    {
+      "name": "glyc: label prefix, shorter label first",
+      "query": "glyc",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010030",
+        "BBB010010",
+        "BBB010020",
+        "BCB000580"
+      ],
+      "freeText": "glyc"
+    },
+    {
+      "name": "glyc with aliases: alias prefix wins",
+      "query": "glyc",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010010",
+        "BBB010030",
+        "BBB010020",
+        "BCB000580"
+      ],
+      "freeText": "glyc"
+    },
+    {
+      "name": "glycemie without accent",
+      "query": "glycemie",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010010",
+        "BBB010020"
+      ],
+      "freeText": "glycemie"
+    },
+    {
+      "name": "glycémie with accent ranks the same",
+      "query": "glycémie",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010010",
+        "BBB010020"
+      ],
+      "freeText": "glycémie"
+    },
+    {
+      "name": "glycemie with aliases: exact alias first",
+      "query": "glycemie",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010010",
+        "BBB010020"
+      ],
+      "freeText": "glycemie"
+    },
+    {
+      "name": "capitals, accents and extra spaces, two tokens",
+      "query": "  GLYCÉMIE   à  JEUN ",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010010"
+      ],
+      "freeText": "GLYCÉMIE à JEUN"
+    },
+    {
+      "name": "tsh without aliases (D5)",
+      "query": "tsh",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BHB000310"
+      ],
+      "freeText": "tsh"
+    },
+    {
+      "name": "tsh alias prefix of « tsh us »",
+      "query": "tsh",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BHB000310"
+      ],
+      "freeText": "tsh"
+    },
+    {
+      "name": "code prefix BEB",
+      "query": "BEB",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000080",
+        "BEB000110",
+        "BEB000210",
+        "BEB000075",
+        "BEB000071",
+        "BEB000070"
+      ],
+      "freeText": "BEB"
+    },
+    {
+      "name": "code prefix in lower case",
+      "query": "bbb0100",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010030",
+        "BBB010010",
+        "BBB010020"
+      ],
+      "freeText": "bbb0100"
+    },
+    {
+      "name": "full code",
+      "query": "BCB000601",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BCB000601"
+      ],
+      "freeText": "BCB000601"
+    },
+    {
+      "name": "two tokens",
+      "query": "cholesterol hdl",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BCB000601"
+      ],
+      "freeText": "cholesterol hdl"
+    },
+    {
+      "name": "tokens in any order",
+      "query": "hdl cholesterol",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BCB000601"
+      ],
+      "freeText": "hdl cholesterol"
+    },
+    {
+      "name": "chol: three label prefixes",
+      "query": "chol",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BCB000601",
+        "BCB000630",
+        "BCB002110"
+      ],
+      "freeText": "chol"
+    },
+    {
+      "name": "chol with a frequent code",
+      "query": "chol",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [
+        "BCB002110"
+      ],
+      "expected": [
+        "BCB002110",
+        "BCB000601",
+        "BCB000630"
+      ],
+      "freeText": "chol"
+    },
+    {
+      "name": "frequent never adds a non-matching act",
+      "query": "tsh",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [
+        "BCB002110",
+        "BEB000070"
+      ],
+      "expected": [
+        "BHB000310"
+      ],
+      "freeText": "tsh"
+    },
+    {
+      "name": "œ folded to oe",
+      "query": "oestradiol",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BHB000450"
+      ],
+      "freeText": "oestradiol"
+    },
+    {
+      "name": "œ typed by the doctor",
+      "query": "Œstra",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BHB000450"
+      ],
+      "freeText": "Œstra"
+    },
+    {
+      "name": "substring inside a word",
+      "query": "sanguin",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB020030",
+        "BEB000210",
+        "BBB020010",
+        "BBB030040",
+        "BEB000070"
+      ],
+      "freeText": "sanguin"
+    },
+    {
+      "name": "more than 8 matches: top 8 only",
+      "query": "b",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BHB000320",
+        "BHB000330",
+        "BBB010150",
+        "BMB000510",
+        "BEB000210",
+        "BEB000071",
+        "BEB000070",
+        "BBB010030"
+      ],
+      "freeText": null
+    },
+    {
+      "name": "hba prefix: alias prefix",
+      "query": "hba",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010150"
+      ],
+      "freeText": "hba"
+    },
+    {
+      "name": "hba without aliases: substring of the label",
+      "query": "hba",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BBB010150"
+      ],
+      "freeText": "hba"
+    },
+    {
+      "name": "proteine c",
+      "query": "proteine c",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BIB000120"
+      ],
+      "freeText": "proteine c"
+    },
+    {
+      "name": "ecbu",
+      "query": "ecbu",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BMB000510"
+      ],
+      "freeText": "ecbu"
+    },
+    {
+      "name": "hemogramme: shorter label first",
+      "query": "hemogramme",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000075",
+        "BEB000070"
+      ],
+      "freeText": "hemogramme"
+    },
+    {
+      "name": "t4",
+      "query": "t4",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BHB000320"
+      ],
+      "freeText": "t4"
+    },
+    {
+      "name": "examen",
+      "query": "examen",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "APB000015",
+        "BMB000510",
+        "BEB000071",
+        "BEB000070"
+      ],
+      "freeText": "examen"
+    },
+    {
+      "name": "apostrophe kept as typed",
+      "query": "d'une biopsie",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "APB000015"
+      ],
+      "freeText": "d'une biopsie"
+    },
+    {
+      "name": "no result, free text still offered",
+      "query": "dosage du zinc",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [],
+      "freeText": "dosage du zinc"
+    },
+    {
+      "name": "one letter: no free-text row",
+      "query": "z",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000071"
+      ],
+      "freeText": null
+    },
+    {
+      "name": "empty query",
+      "query": "",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [],
+      "freeText": null
+    },
+    {
+      "name": "spaces only",
+      "query": "   ",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [],
+      "freeText": null
+    },
+    {
+      "name": "nfs without aliases: « Hémogramme ou NFS… » before the frottis act (earlier match in the name)",
+      "query": "nfs",
+      "aliases": false,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "nfs"
+    },
+    {
+      "name": "nfs with aliases: exact alias, then the frottis act",
+      "query": "nfs",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "nfs"
+    },
+    {
+      "name": "nfs with short names, no alias: the short name shows NFS first",
+      "query": "nfs",
+      "aliases": false,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "nfs"
+    },
+    {
+      "name": "nfs with short names and aliases",
+      "query": "nfs",
+      "aliases": true,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000071"
+      ],
+      "freeText": "nfs"
+    },
+    {
+      "name": "frottis: earlier match position wins over a shorter name",
+      "query": "frottis",
+      "aliases": true,
+      "shortNames": false,
+      "frequent": [],
+      "expected": [
+        "BEB000071",
+        "BEB000070"
+      ],
+      "freeText": "frottis"
+    },
+    {
+      "name": "hemo with short names: short-name prefix +35",
+      "query": "hemo",
+      "aliases": false,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BEB000070",
+        "BEB000075",
+        "BBB010150"
+      ],
+      "freeText": "hemo"
+    },
+    {
+      "name": "ecbu with short names: short-name prefix",
+      "query": "ecbu",
+      "aliases": true,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BMB000510"
+      ],
+      "freeText": "ecbu"
+    },
+    {
+      "name": "crp with short names, no alias",
+      "query": "crp",
+      "aliases": false,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BIB000120"
+      ],
+      "freeText": "crp"
+    },
+    {
+      "name": "tsh with short names and aliases: alias prefix + short-name prefix + label prefix",
+      "query": "tsh",
+      "aliases": true,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BHB000310"
+      ],
+      "freeText": "tsh"
+    },
+    {
+      "name": "short name never hides the official label: « numeration » still finds BEB000070",
+      "query": "numeration",
+      "aliases": true,
+      "shortNames": true,
+      "frequent": [],
+      "expected": [
+        "BEB000080",
+        "BEB000075",
+        "BEB000070"
+      ],
+      "freeText": "numeration"
+    },
+    {
+      "name": "short names and a frequent code",
+      "query": "hemogramme",
+      "aliases": true,
+      "shortNames": true,
+      "frequent": [
+        "BEB000075"
+      ],
+      "expected": [
+        "BEB000070",
+        "BEB000075"
+      ],
+      "freeText": "hemogramme"
+    }
+  ]
+}

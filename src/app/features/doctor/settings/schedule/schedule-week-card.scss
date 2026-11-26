@@ -1,0 +1,340 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.wk__chip {
+  padding: 2px var(--oc-space-3);
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-primary-tint);
+  color: var(--oc-primary-dark);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.wk__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--oc-space-3);
+  padding: var(--oc-space-2) 0 var(--oc-space-3);
+  border-bottom: 1px solid var(--oc-color-border-subtle);
+}
+
+.wk__hint {
+  color: var(--oc-color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.wk__loading {
+  padding: var(--oc-space-4) 0;
+  color: var(--oc-color-text-muted);
+  font-size: 13.5px;
+}
+
+.wk__feedback {
+  margin: var(--oc-space-3) 0 0;
+  padding: var(--oc-space-2) var(--oc-space-3);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wk__feedback--error {
+  background: var(--oc-error-tint);
+  color: var(--oc-error-dark);
+}
+
+.wk__feedback--success {
+  background: var(--oc-primary-tint);
+  color: var(--oc-primary-dark);
+}
+
+/* Day rows: name column | track + chips | summary | menu */
+.wk__axis,
+.wk__day {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 150px 36px;
+  align-items: start;
+  gap: var(--oc-space-4);
+}
+
+.wk__axis {
+  padding-top: var(--oc-space-3);
+}
+
+.wk__ticks {
+  position: relative;
+  height: 16px;
+  container-type: inline-size;
+}
+
+.wk__tick {
+  position: absolute;
+  color: var(--oc-color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.wk__tick:first-child {
+  transform: none;
+}
+
+.wk__tick:last-child {
+  transform: translateX(-100%);
+}
+
+/* Narrow track: keep one label out of two (07:00, 11:00, 15:00, 19:00) so labels never overlap. */
+@container (max-width: 340px) {
+  .wk__tick:nth-child(even) {
+    display: none;
+  }
+}
+
+.wk__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wk__day {
+  padding: var(--oc-space-3) 0;
+  border-bottom: 1px solid var(--oc-color-border-subtle);
+}
+
+.wk__day:last-child {
+  border-bottom: 0;
+}
+
+.wk__who {
+  display: flex;
+  align-items: center;
+  gap: var(--oc-space-3);
+  min-height: 28px;
+}
+
+.wk__name {
+  color: var(--oc-color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.wk__day--closed .wk__name,
+.wk__day--closed .wk__summary {
+  color: var(--oc-color-text-muted);
+}
+
+.wk__switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-grey-300, var(--oc-color-border-default));
+  cursor: pointer;
+}
+
+.wk__switch--on {
+  background: var(--oc-primary-dark);
+}
+
+.wk__switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.wk__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--oc-color-surface-default);
+  transition: transform 120ms ease;
+}
+
+.wk__switch--on .wk__thumb {
+  transform: translateX(18px);
+}
+
+.wk__main {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: var(--oc-space-2);
+}
+
+.wk__track {
+  position: relative;
+  height: 22px;
+  border-radius: 8px;
+  background: var(--oc-grey-50);
+  overflow: hidden;
+}
+
+.wk__bar,
+.wk__pause {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.wk__bar {
+  box-sizing: border-box;
+  border: 1px solid var(--oc-primary);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--oc-primary) 40%, var(--oc-color-surface-default));
+}
+
+.wk__pause,
+.wk__track--closed {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--oc-color-border-subtle) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.wk__pause {
+  z-index: 0;
+}
+
+.wk__closed-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--oc-color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wk__chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--oc-space-2);
+}
+
+.wk__period {
+  min-height: 30px;
+  padding: 0 var(--oc-space-3);
+  border: 1px solid var(--oc-primary);
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-primary-tint);
+  color: var(--oc-primary-dark);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wk__period--pause {
+  border-color: var(--oc-color-border-subtle);
+  background: var(--oc-grey-50);
+  color: var(--oc-color-text-secondary);
+}
+
+.wk__period--add {
+  border-style: dashed;
+  border-color: var(--oc-color-text-muted);
+  background: transparent;
+  color: var(--oc-color-text-secondary);
+}
+
+.wk__period:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.wk__slot {
+  margin-inline-start: auto;
+}
+
+.wk__summary {
+  min-height: 28px;
+  color: var(--oc-color-text-primary);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 28px;
+  text-align: right;
+}
+
+.wk__editor {
+  display: grid;
+  gap: var(--oc-space-3);
+  max-width: 360px;
+  padding: var(--oc-space-3);
+  border: 1px solid var(--oc-color-border-subtle);
+  border-radius: 12px;
+  background: var(--oc-color-surface-default);
+  box-shadow: var(--oc-shadow-md);
+}
+
+.wk__editor-fields {
+  display: flex;
+  gap: var(--oc-space-3);
+}
+
+.wk__editor-field {
+  display: grid;
+  flex: 1 1 0;
+  gap: var(--oc-space-1);
+  min-width: 0;
+  color: var(--oc-color-text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.wk__error {
+  margin: 0;
+  color: var(--oc-error-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.wk__editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--oc-space-2);
+}
+
+.wk__switch:focus,
+.wk__period:focus {
+  outline: none;
+}
+
+.wk__switch:focus-visible,
+.wk__period:focus-visible {
+  outline: 2px solid var(--oc-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .wk__axis,
+  .wk__day {
+    grid-template-columns: 180px minmax(0, 1fr) 130px 36px;
+  }
+}
+
+@media (max-width: 719px) {
+  .wk__axis {
+    display: none;
+  }
+
+  .wk__day {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .wk__main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

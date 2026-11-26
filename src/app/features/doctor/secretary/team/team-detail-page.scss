@@ -1,0 +1,17 @@
+.team-detail { display: grid; gap: 1rem; min-width: 0; }
+.team-detail__back { color: var(--oc-primary-dark); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.team-detail__skeleton { display: grid; gap: 1rem; padding: 0.5rem 0; }
+.team-detail__error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; color: var(--oc-error-dark); }
+.team-detail__header { display: flex; align-items: center; gap: 1.25rem; }
+.team-detail__identity { display: grid; gap: 0.375rem; }
+.team-detail__name { margin: 0; font-size: 1.5rem; color: var(--oc-text-strong); }
+.team-detail__email { margin: 0; color: var(--oc-text-muted); }
+.team-detail__banner { margin: 0; padding: 0.625rem 0.875rem; border-radius: 10px; background: var(--oc-error-tint); color: var(--oc-error-dark); }
+.team-detail__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.team-chip { padding: 0.125rem 0.625rem; border-radius: 999px; background: var(--oc-primary-tint); color: var(--oc-primary-dark); font-size: 0.8125rem; font-weight: 500; }
+.team-detail__muted { margin: 0; color: var(--oc-text-muted); }
+.team-detail__value { margin: 0 0 0.75rem; color: var(--oc-text-strong); font-weight: 600; }
+.team-detail__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+.team-detail__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0; }
+.team-detail__grid dt { color: var(--oc-text-muted); font-size: 0.875rem; }
+.team-detail__grid dd { margin: 0.125rem 0 0; color: var(--oc-text-strong); font-weight: 600; }

@@ -1,0 +1,141 @@
+<aside
+  class="doctor-sidebar"
+  [class.doctor-sidebar--collapsed]="collapsed()"
+  [attr.aria-label]="resolvedLabels().landmark"
+>
+  <div class="doctor-sidebar__brand">
+    <span class="doctor-sidebar__brand-mark" aria-hidden="true">
+      <img ngSrc="assets/icon/app_icon.png" width="44" height="44" alt="" priority />
+    </span>
+    @if (!collapsed()) {
+      <span class="doctor-sidebar__brand-name">
+        OmniCare
+        <small>{{ resolvedLabels().workspace }}</small>
+      </span>
+    }
+  </div>
+
+  <nav class="doctor-sidebar__nav" [attr.aria-label]="resolvedLabels().navigation">
+    <ul>
+      @for (item of filteredItems(); track item.id) {
+        <li [class.doctor-sidebar__section]="item.children?.length">
+          @if (item.children?.length) {
+            <button
+              class="doctor-sidebar__group-button"
+              [attr.title]="collapsed() ? item.label : null"
+              [attr.aria-label]="collapsed() ? item.label : null"
+              type="button"
+              [disabled]="item.disabled"
+              [attr.aria-expanded]="!collapsed() && isExpanded(item.id)"
+              [attr.aria-controls]="!collapsed() ? 'doctor-sidebar-group-' + item.id : null"
+              [class.doctor-sidebar__item--parent-active]="isParentActive(item)"
+              (click)="toggleGroup(item.id)"
+            >
+              @if (item.icon) {
+                <span class="doctor-sidebar__group-icon" aria-hidden="true">
+                  <oc-icon [name]="item.icon" />
+                </span>
+              }
+              @if (!collapsed()) {
+                <span class="doctor-sidebar__group-label">{{ item.label }}</span>
+                <oc-icon
+                  class="doctor-sidebar__chevron"
+                  [name]="isExpanded(item.id) ? 'chevron-down' : 'chevron-right'"
+                />
+              }
+            </button>
+            @if (!collapsed() && isExpanded(item.id)) {
+              <ul class="doctor-sidebar__children" [id]="'doctor-sidebar-group-' + item.id">
+                @for (child of item.children; track child.id) {
+                  <li>
+                    <a
+                      [routerLink]="child.disabled ? null : (child.route ?? null)"
+                      [class.doctor-sidebar__item--active]="activeId() === child.id"
+                      [attr.aria-current]="activeId() === child.id ? 'page' : null"
+                      [attr.aria-disabled]="child.disabled || !child.route || null"
+                      (click)="activateLink(child, $event)"
+                    >
+                      @if (child.icon) {
+                        <span class="doctor-sidebar__item-icon" aria-hidden="true">
+                          <oc-icon [name]="child.icon" />
+                        </span>
+                      }
+                      <span class="doctor-sidebar__item-label">{{ child.label }}</span>
+                      @if (badgeFor(child); as badge) {
+                        <span class="doctor-sidebar__badge" [class.doctor-sidebar__badge--ok]="child.badgeLabel === 'en attente'" [attr.aria-label]="badge + ' ' + (child.badgeLabel ?? 'non lues')">
+                          {{ badge }}
+                        </span>
+                      }
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <a
+              class="doctor-sidebar__standalone"
+              [attr.title]="collapsed() ? item.label : null"
+              [attr.aria-label]="collapsed() ? item.label : null"
+              [routerLink]="item.disabled ? null : (item.route ?? null)"
+              [class.doctor-sidebar__item--active]="activeId() === item.id"
+              [attr.aria-current]="activeId() === item.id ? 'page' : null"
+              [attr.aria-disabled]="item.disabled || !item.route || null"
+              (click)="activateLink(item, $event)"
+            >
+              @if (item.icon) {
+                <span class="doctor-sidebar__item-icon" aria-hidden="true">
+                  <oc-icon [name]="item.icon" />
+                </span>
+              }
+              @if (!collapsed()) {
+                <span class="doctor-sidebar__item-label">{{ item.label }}</span>
+              }
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (profile(); as userProfile) {
+    <div class="doctor-sidebar__profile">
+      @if (collapsed()) {
+        <button
+          class="doctor-sidebar__avatar doctor-sidebar__avatar--action"
+          type="button"
+          [attr.aria-label]="resolvedLabels().signOut"
+          (click)="profileMenu.emit()"
+        >
+          {{ userProfile.initials }}
+        </button>
+      } @else {
+        <span class="doctor-sidebar__avatar" aria-hidden="true">{{ userProfile.initials }}</span>
+        <span class="doctor-sidebar__profile-copy">
+          <strong>{{ userProfile.name }}</strong>
+          <small>{{ userProfile.context }}</small>
+        </span>
+        <button
+          type="button"
+          [attr.aria-label]="resolvedLabels().signOut"
+          (click)="profileMenu.emit()"
+        >
+          <oc-icon name="external" />
+        </button>
+      }
+    </div>
+  }
+
+  <button
+    class="doctor-sidebar__collapse"
+    type="button"
+    [attr.aria-label]="collapsed() ? resolvedLabels().expand : resolvedLabels().collapse"
+    (click)="collapsed.update((value) => !value)"
+  >
+    <span class="doctor-sidebar__collapse-icon" aria-hidden="true">
+      <oc-icon [name]="collapsed() ? 'chevron-right' : 'chevron-left'" />
+    </span>
+    @if (!collapsed()) {
+      <span>{{ resolvedLabels().collapse }}</span>
+    }
+  </button>
+</aside>

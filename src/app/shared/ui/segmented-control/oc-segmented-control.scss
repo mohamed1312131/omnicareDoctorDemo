@@ -1,0 +1,45 @@
+.oc-segmented {
+  display: inline-flex;
+  gap: var(--oc-space-1);
+  padding: var(--oc-space-1);
+  border: 1px solid var(--oc-color-border-subtle);
+  border-radius: var(--oc-radius-pill);
+  background: var(--oc-color-surface-subtle);
+}
+
+button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: var(--oc-space-2);
+  padding: var(--oc-space-1) var(--oc-space-3);
+  border: 0;
+  border-radius: var(--oc-radius-pill);
+  background: transparent;
+  color: var(--oc-color-text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: var(--oc-font-weight-medium);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+  background: var(--oc-color-surface-hover);
+}
+
+button.oc-segmented__button--selected {
+  background: var(--oc-color-brand-primary);
+  color: var(--oc-color-text-primary);
+  box-shadow: var(--oc-shadow-card);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--oc-color-text-primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  color: var(--oc-color-text-disabled);
+  cursor: not-allowed;
+}

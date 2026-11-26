@@ -1,0 +1,422 @@
+<section class="wr" aria-labelledby="wr-title">
+  <header class="wr__header">
+    <div class="wr__heading">
+      <h1 id="wr-title">Salle d’attente</h1>
+      @if (store.data(); as data) {
+        <p class="wr__subline">
+          <span class="wr__date">{{ dateLine() }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="wr__cabinet">{{ data.practiceLocation.name }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="wr__live" role="status" [class.wr__live--down]="!store.live()">
+            <span class="wr__live-dot" aria-hidden="true"></span>
+            <span class="wr__live-text">{{ store.live() ? 'En direct' : 'Hors ligne' }}</span>
+            <span class="wr__clock">{{ clock() }}</span>
+          </span>
+        </p>
+      }
+    </div>
+
+    <div class="wr__tools">
+      @if (hasSeveralPractices()) {
+        <div class="wr__practice">
+          <span id="wr-practice-label" class="wr__tool-label">Cabinet</span>
+          <oc-select
+            controlId="wr-practice"
+            ariaLabelledBy="wr-practice-label"
+            [options]="practiceOptions()"
+            [fullWidth]="false"
+            [ngModel]="store.data()?.practiceLocation?.id ?? null"
+            (ngModelChange)="choosePractice($event)"
+          />
+        </div>
+      }
+
+      <label class="wr__switch" for="wr-discreet">
+        <oc-switch
+          controlId="wr-discreet"
+          labelledBy="wr-discreet-label"
+          [checked]="discreet()"
+          (checkedChange)="toggleDiscreet()"
+        />
+        <span id="wr-discreet-label">Mode discret</span>
+      </label>
+
+      @if (caps.isSecretary() && caps.allows('configureWaitingRoom')) {
+        <a class="wr__link-button" routerLink="/doctor/settings" [queryParams]="{ tab: 'waiting-room' }">Régler la salle d’attente</a>
+      }
+
+      @if (caps.allows('addWalkIn')) {
+        <oc-button size="large" variant="secondary" leadingIcon="user" (click)="walkInOpen.set(true)" [disabled]="store.data() === null">
+          Patient sans rendez-vous
+        </oc-button>
+      }
+    </div>
+  </header>
+
+  <div class="wr__tabs" role="tablist" aria-label="Vues de la salle d’attente">
+    @for (option of tabs; track option.id) {
+      <button type="button" role="tab" class="wr__tab" [class.wr__tab--on]="tab() === option.id" [attr.aria-selected]="tab() === option.id" (click)="chooseTab(option.id)">{{ option.label }}</button>
+    }
+  </div>
+
+  @if (!store.live()) {
+    <p class="wr__connection wr__connection--down" role="status">
+      Connexion temps réel interrompue : la liste se met à jour toutes les minutes.
+    </p>
+  }
+
+  @if (store.loading() && store.data() === null) {
+    <div class="wr__loading" role="status" aria-live="polite">
+      <span class="wr__skeleton wr__skeleton--kpi"></span>
+      <span class="wr__skeleton wr__skeleton--kpi"></span>
+      <span class="wr__skeleton wr__skeleton--kpi"></span>
+      <span class="wr__skeleton wr__skeleton--kpi"></span>
+      <span class="wr__skeleton wr__skeleton--block"></span>
+      <p class="wr__sr">Chargement de la salle d’attente…</p>
+    </div>
+  } @else if (store.error() !== null && store.data() === null) {
+    <div class="wr__error" role="alert">
+      <h2>Impossible de charger la salle d’attente</h2>
+      <p>{{ store.error() }}</p>
+      <oc-button size="large" variant="primary" (click)="retry()">Réessayer</oc-button>
+    </div>
+  } @else if (store.data(); as data) {
+    @if (tab() !== 'timeline') {
+      <div class="wr__kpis" role="list" aria-label="Indicateurs de la journée">
+        <article class="wr__kpi" role="listitem">
+          <span class="wr__kpi-icon" aria-hidden="true"><oc-icon name="waiting" /></span>
+          <div class="wr__kpi-body">
+            <h2 class="wr__kpi-label">En salle d’attente</h2>
+            <p class="wr__kpi-value">{{ data.kpis.waitingCount }}</p>
+            <p class="wr__kpi-note">{{ data.kpis.waitingCount === 0 ? 'Personne en attente' : 'Plus longue attente : ' + minutesLabel(data.kpis.longestWaitMinutes) }}</p>
+          </div>
+        </article>
+        <article class="wr__kpi" role="listitem">
+          <span class="wr__kpi-icon" aria-hidden="true"><oc-icon name="history" /></span>
+          <div class="wr__kpi-body">
+            <h2 class="wr__kpi-label">Attente moyenne</h2>
+            <p class="wr__kpi-value wr__level--{{ data.kpis.averageWaitLevel.toLowerCase() }}">
+              {{ minutesLabel(data.kpis.averageWaitMinutes) }}
+            </p>
+            <p class="wr__kpi-note">{{ levelLabel(data.kpis.averageWaitLevel) }}</p>
+          </div>
+        </article>
+        <article class="wr__kpi" role="listitem">
+          <span class="wr__kpi-icon" aria-hidden="true"><oc-icon name="calendar" /></span>
+          <div class="wr__kpi-body">
+            <h2 class="wr__kpi-label">Retard planning</h2>
+            <p class="wr__kpi-value">{{ data.kpis.delayMinutes === null ? '—' : minutesLabel(data.kpis.delayMinutes) }}</p>
+            <p class="wr__kpi-note">{{ data.kpis.delayMinutes === null ? 'Aucune consultation démarrée' : 'Début réel − heure prévue' }}</p>
+          </div>
+        </article>
+        <article class="wr__kpi" role="listitem">
+          <span class="wr__kpi-icon" aria-hidden="true"><oc-icon name="user" /></span>
+          <div class="wr__kpi-body">
+            <h2 class="wr__kpi-label">Patients vus</h2>
+            <p class="wr__kpi-value">{{ data.kpis.seenCount }} / {{ data.kpis.totalCount }}</p>
+            <p class="wr__kpi-note">sur {{ data.kpis.totalCount }} rendez-vous du jour</p>
+            <div
+              class="wr__bar"
+              role="progressbar"
+              aria-label="Patients vus aujourd’hui"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="data.kpis.totalCount"
+              [attr.aria-valuenow]="data.kpis.seenCount"
+            >
+              <span class="wr__bar-fill" [style.width.%]="seenPercent()"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    }
+
+    @if (tab() === 'board') {
+      <app-waiting-room-board [data]="data" (openQueue)="openQueue($event)" (openExpected)="openExpected($event)" />
+    } @else if (tab() === 'timeline') {
+      <app-waiting-room-timeline (openAppointment)="openAppointment($event)" />
+    } @else {
+    <div class="wr__layout">
+      <div class="wr__main">
+        <!-- Current consultation -->
+        <section class="wr__banner" [class.wr__banner--busy]="data.currentConsultation !== null" aria-label="Consultation en cours">
+          @if (data.currentConsultation; as current) {
+            <div>
+              <h2>Consultation en cours</h2>
+              <p>
+                <strong>{{ label(current.patient) }}</strong>
+                · depuis {{ timeOf(current.startedAt) }} · RDV {{ timeOf(current.appointmentStart) }}
+              </p>
+            </div>
+            @if (caps.allows('startConsultation') && consultations.consultationId(); as consultationId) {
+              <a class="wr__link-button" [routerLink]="['/doctor/consultation', consultationId]">Reprendre la consultation</a>
+            }
+          } @else {
+            <div>
+              <h2>Aucune consultation en cours</h2>
+              <p>Vous pouvez faire entrer le patient suivant.</p>
+            </div>
+          }
+        </section>
+
+        @if (store.isStartOfDay()) {
+          <!-- Start of the day -->
+          <section class="wr__empty" aria-labelledby="wr-empty-title">
+            <h2 id="wr-empty-title">La salle d’attente est vide</h2>
+            <p>Personne n’est encore arrivé. Le premier patient attendu est :</p>
+            @if (firstExpected(); as first) {
+              <div class="wr__first">
+                <span class="wr__time">{{ timeOf(first.appointmentStart) }}</span>
+                <strong>{{ label(first.patient) }}</strong>
+                <oc-button size="large" variant="primary" [disabled]="store.busy()" (click)="store.checkIn(first)">Marquer arrivé</oc-button>
+              </div>
+            }
+          </section>
+        } @else {
+          <!-- Next patient: the ONLY place where he or she appears; the list below starts at position 2 -->
+          @if (store.nextEntry(); as next) {
+            <section class="wr__next" [class.wr__next--called]="next.calledAt !== null" aria-labelledby="wr-next-title">
+              <div class="wr__next-head">
+                <h2 id="wr-next-title">{{ next.calledAt !== null ? 'Patient appelé' : 'Patient suivant' }}</h2>
+                @if (next.calledAt !== null) {
+                  <span class="wr__chip wr__chip--called">Appel en cours depuis {{ timeOf(next.calledAt) }}</span>
+                }
+              </div>
+              <div class="wr__next-who">
+                <oc-avatar [name]="label(next.patient)" size="large" />
+                <div>
+                  <p class="wr__next-name">{{ label(next.patient) }}</p>
+                  <p class="wr__chips">
+                    @if (next.followUp) { <span class="wr__chip">Suivi</span> }
+                    @if (next.arrivedEarly) { <span class="wr__chip wr__chip--early">En avance</span> }
+                    @if (next.arrivedLate) { <span class="wr__chip wr__chip--late">Arrivé en retard</span> }
+                    @if (next.walkIn) { <span class="wr__chip wr__chip--walkin">Sans RDV</span> }
+                  </p>
+                </div>
+              </div>
+              <dl class="wr__facts">
+                <div><dt>Rendez-vous</dt><dd>{{ timeOf(next.appointmentStart) }}</dd></div>
+                <div><dt>Arrivée</dt><dd>{{ timeOf(next.arrivedAt) }}</dd></div>
+                <div><dt>Attente</dt><dd class="wr__level--{{ next.waitLevel.toLowerCase() }}">{{ minutesLabel(next.waitMinutes) }}</dd></div>
+                @if (caps.allows('seeMotif')) {
+                  <div><dt>Motif</dt><dd>{{ motifOf(next.patient) }}</dd></div>
+                }
+              </dl>
+              <div class="wr__next-actions">
+                @if (next.calledAt === null) {
+                  @if (caps.allows('callPatient')) {
+                    <oc-button variant="primary" size="large" [disabled]="store.busy()" (click)="bringIn(next)">Faire entrer</oc-button>
+                  }
+                } @else {
+                  @if (caps.allows('startConsultation')) {
+                    <oc-button
+                      variant="primary"
+                      size="large"
+                      [disabled]="store.busy() || store.consultationRunning()"
+                      [attr.aria-describedby]="store.consultationRunning() ? 'wr-blocked-hint' : null"
+                      (click)="store.startConsultation(next)"
+                    >
+                      Démarrer la consultation
+                    </oc-button>
+                  }
+                  @if (caps.allows('callPatient')) {
+                    <oc-button [variant]="caps.allows('startConsultation') ? 'secondary' : 'primary'" size="large" [disabled]="store.busy()" (click)="bringIn(next)">Rappeler</oc-button>
+                    <oc-button variant="quiet" size="large" [disabled]="store.busy()" (click)="store.uncall(next)">Annuler l’appel</oc-button>
+                  }
+                }
+                <oc-button variant="quiet" size="large" (click)="openQueue(next)">Détails</oc-button>
+              </div>
+              @if (caps.allows('startConsultation') && store.consultationRunning() && next.calledAt !== null) {
+                <p id="wr-blocked-hint" class="wr__hint">{{ blockedHint }}</p>
+              }
+            </section>
+          } @else {
+            <section class="wr__empty" aria-labelledby="wr-none-title">
+              <h2 id="wr-none-title">La salle d’attente est vide</h2>
+              <p>Aucun patient n’attend pour le moment.</p>
+            </section>
+          }
+
+          <!-- Queue: from position 2 -->
+          @if (queueRest().length > 0) {
+            <section class="wr__card" aria-labelledby="wr-queue-title">
+              <h2 id="wr-queue-title">File d’attente <span class="wr__count">{{ queueRest().length }}</span></h2>
+              <ol class="wr__queue">
+                @for (entry of queueRest(); track entry.checkInId) {
+                  <li class="wr__row" [class.wr__row--called]="entry.calledAt !== null">
+                    <span class="wr__position" aria-label="Position {{ entry.position }}">{{ entry.position }}</span>
+                    <div class="wr__who">
+                      <p class="wr__name">{{ label(entry.patient) }}</p>
+                      <p class="wr__chips">
+                        @if (entry.followUp) { <span class="wr__chip">Suivi</span> }
+                        @if (entry.walkIn) { <span class="wr__chip wr__chip--walkin">Sans RDV</span> }
+                        @if (entry.arrivedLate) { <span class="wr__chip wr__chip--late">Arrivé en retard</span> }
+                        @if (entry.arrivedEarly) { <span class="wr__chip wr__chip--early">En avance</span> }
+                        @if (entry.deferred) { <span class="wr__chip">Passé en fin de file</span> }
+                        @if (entry.calledAt !== null) { <span class="wr__chip wr__chip--called">Appelé</span> }
+                      </p>
+                      <p class="wr__times">RDV {{ timeOf(entry.appointmentStart) }} · arrivé à {{ timeOf(entry.arrivedAt) }}</p>
+                    </div>
+                    <p class="wr__wait wr__level--{{ entry.waitLevel.toLowerCase() }} wr__waitchip--{{ entry.waitLevel.toLowerCase() }}">
+                      {{ minutesLabel(entry.waitMinutes) }}
+                      <span class="wr__sr">{{ levelLabel(entry.waitLevel) }}</span>
+                    </p>
+                    <div class="wr__row-actions">
+                      @if (caps.allows('callPatient')) {
+                        <oc-button size="large" variant="outline" [disabled]="store.busy()" (click)="bringIn(entry)">{{ entry.calledAt !== null ? 'Rappeler' : 'Faire entrer' }}</oc-button>
+                      }
+                      <button type="button" class="wr__more" [attr.aria-label]="'Plus d’actions pour ' + label(entry.patient)" (click)="openQueue(entry)">⋯</button>
+                    </div>
+                  </li>
+                }
+              </ol>
+            </section>
+          }
+        }
+      </div>
+
+      <aside class="wr__side" aria-label="Journée">
+        <!-- Day: timeline bar + counts -->
+        <section class="wr__card" aria-labelledby="wr-day-title">
+          <h2 id="wr-day-title">Journée</h2>
+          @if (dayBar(); as bar) {
+            <div class="wr__daybar" role="img" [attr.aria-label]="bar.summary">
+              @for (part of bar.parts; track $index) {
+                <span class="wr__daybar-part wr__daybar-part--{{ part.kind }}" [style.left.%]="part.left" [style.width.%]="part.width"></span>
+              }
+              @if (bar.nowLeft !== null) { <span class="wr__daybar-now" [style.left.%]="bar.nowLeft"></span> }
+            </div>
+            <p class="wr__daybar-legend">
+              <span><i class="wr__swatch wr__swatch--done"></i>Terminé</span>
+              <span><i class="wr__swatch wr__swatch--active"></i>En cours</span>
+              <span><i class="wr__swatch wr__swatch--upcoming"></i>À venir</span>
+              <span><i class="wr__swatch wr__swatch--break"></i>Pause</span>
+            </p>
+            <p class="wr__muted">{{ dayBarText() }}</p>
+          } @else {
+            <p class="wr__muted">Résumé de la journée indisponible.</p>
+          }
+          <dl class="wr__counts">
+            <div><dt>Vus</dt><dd>{{ data.kpis.seenCount }}</dd></div>
+            <div><dt>En cours</dt><dd>{{ data.currentConsultation === null ? 0 : 1 }}</dd></div>
+            <div><dt>En attente</dt><dd>{{ data.kpis.waitingCount }}</dd></div>
+            <div><dt>Attendus</dt><dd>{{ data.expected.length }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- Not yet arrived -->
+        <section class="wr__card" aria-labelledby="wr-expected-title">
+          <h2 id="wr-expected-title">Pas encore arrivés <span class="wr__count">{{ data.expected.length }}</span></h2>
+          @if (data.expected.length === 0) {
+            <p class="wr__muted">{{ data.kpis.totalCount === 0 ? 'Aucun patient attendu aujourd’hui' : 'Tous les patients attendus sont arrivés.' }}</p>
+          } @else {
+            <ul class="wr__list">
+              @for (entry of data.expected; track entry.appointmentId) {
+                <li class="wr__item">
+                  <div class="wr__item-main">
+                    <button type="button" class="wr__link" (click)="openExpected(entry)">
+                      <span class="wr__time">{{ timeOf(entry.appointmentStart) }}</span>
+                      {{ label(entry.patient) }}
+                    </button>
+                    <p class="wr__chips">
+                      @if (entry.followUp) { <span class="wr__chip">Suivi</span> }
+                      @if (entry.lateMinutes !== null) { <span class="wr__chip wr__chip--late">En retard · {{ minutesLabel(entry.lateMinutes) }}</span> }
+                    </p>
+                  </div>
+                  <div class="wr__item-actions">
+                    <oc-button size="large" variant="outline" [disabled]="store.busy()" (click)="store.checkIn(entry)">Marquer arrivé</oc-button>
+                    @if (entry.canMarkAbsent) {
+                      <oc-button size="large" variant="quiet" [disabled]="store.busy()" (click)="askAbsent(entry)">Absent</oc-button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- Done today -->
+        <section class="wr__card" aria-labelledby="wr-done-title">
+          <h2 id="wr-done-title">Terminés aujourd’hui <span class="wr__count">{{ data.done.length }}</span></h2>
+          @if (data.done.length === 0) {
+            <p class="wr__muted">Aucun patient terminé pour l’instant.</p>
+          } @else {
+            <ul class="wr__list">
+              @for (entry of data.done; track entry.appointmentId) {
+                <li class="wr__item">
+                  <div class="wr__item-main">
+                    <p class="wr__name"><span class="wr__time">{{ timeOf(entry.appointmentStart) }}</span> {{ label(entry.patient) }}</p>
+                    <p class="wr__chips">
+                      <span class="wr__chip" [class.wr__chip--late]="entry.outcome === 'NO_SHOW'">{{ outcomeLabel(entry) }}</span>
+                      @if (entry.durationMinutes !== null) { <span class="wr__muted">{{ minutesLabel(entry.durationMinutes) }}</span> }
+                    </p>
+                  </div>
+                  @if (entry.canReturn) {
+                    <oc-button size="large" variant="quiet" [disabled]="store.busy()" (click)="store.returnToQueue(entry)">Revenu</oc-button>
+                  }
+                  @if (entry.canUndoAbsent) {
+                    <oc-button size="large" variant="quiet" [disabled]="store.busy()" (click)="store.undoAbsent(entry)">Annuler</oc-button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </aside>
+    </div>
+    }
+  }
+
+  <!-- Toast -->
+  <div class="wr__toast-region" role="status" aria-live="polite">
+    @if (store.toast(); as toast) {
+      <p class="wr__toast wr__toast--{{ toast.tone }}">
+        <span>{{ toast.message }}</span>
+        @if (toast.action; as action) {
+          <button type="button" class="wr__toast-action" (click)="action.run()">{{ action.label }}</button>
+        }
+        <button type="button" class="wr__toast-close" aria-label="Fermer le message" (click)="store.dismissToast()">×</button>
+      </p>
+    }
+  </div>
+
+  @if (store.data(); as data) {
+    <app-waiting-room-patient-panel
+      [target]="panelEntry()"
+      [discreet]="discreet()"
+      [busy]="store.busy()"
+      [consultationRunning]="store.consultationRunning()"
+      [journey]="panelJourney()"
+      [moves]="panelMoves()"
+      (closed)="closePanel()"
+      (bringInEntry)="panelBringIn($event)"
+      (deferEntry)="panelDefer($event)"
+      (leaveEntry)="askLeave($event)"
+      (undoEntry)="panelUndo($event)"
+      (checkInEntry)="panelCheckIn($event)"
+      (absentEntry)="askAbsent($event)"
+      (moveTo)="panelMove($event)"
+    />
+
+    <app-waiting-room-walk-in-drawer
+      [open]="walkInOpen()"
+      [practiceName]="data.practiceLocation.name"
+      (closed)="walkInOpen.set(false)"
+    />
+  }
+
+  <app-waiting-room-close-dialog />
+
+  <oc-confirm-dialog
+    [open]="confirm() !== null"
+    [title]="confirmTitle()"
+    [message]="confirmMessage()"
+    [confirmLabel]="confirmLabel()"
+    cancelLabel="Annuler"
+    [destructive]="true"
+    [loading]="store.busy()"
+    (confirm)="runConfirm()"
+    (cancelled)="cancelConfirm()"
+    (openChange)="$event || cancelConfirm()"
+  />
+</section>

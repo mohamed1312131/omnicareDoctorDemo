@@ -1,0 +1,106 @@
+@if (timeline(); as data) {
+  <section class="tl" [class.tl--narrow]="narrow()" aria-label="Frise du jour">
+    @if (banner(); as text) {
+      <p class="tl__banner" role="status">
+        <strong>D’où vient le retard ?</strong>
+        <span>{{ text }}</span>
+      </p>
+    }
+
+    <div class="tl__stats" role="list">
+      <article class="tl__stat" role="listitem">
+        <h3>Attente moyenne en salle</h3>
+        <p class="tl__stat-value">{{ minutes(data.stats.averageWaitMinutes) }}</p>
+      </article>
+      <article class="tl__stat" role="listitem">
+        <h3>Retard à l’entrée</h3>
+        <p class="tl__stat-value">{{ minutes(data.stats.averageEntryDelayMinutes) }}</p>
+        @if (maxDelayLabel(); as max) { <p class="tl__stat-note">{{ max }}</p> }
+      </article>
+      <article class="tl__stat" role="listitem">
+        <h3>Durée des consultations</h3>
+        <p class="tl__stat-value">{{ minutes(data.stats.averageConsultationMinutes) }}</p>
+        <p class="tl__stat-note">créneaux de {{ data.stats.slotMinutes }} min</p>
+      </article>
+      <article class="tl__stat" role="listitem">
+        <h3>Ponctualité des patients</h3>
+        <p class="tl__stat-value">{{ punctuality() }}</p>
+        <p class="tl__stat-note">arrivés avant leur heure · {{ data.stats.noShowCount }} {{ data.stats.noShowCount > 1 ? 'absents' : 'absent' }}</p>
+      </article>
+    </div>
+
+    <ul class="tl__legend" aria-label="Légende">
+      <li><i class="tl__key tl__key--planned"></i>Rendez-vous prévu</li>
+      <li><i class="tl__key tl__key--dot"></i>Arrivée</li>
+      <li><i class="tl__key tl__key--wait"></i>Attente</li>
+      <li><i class="tl__key tl__key--consult"></i>Consultation</li>
+      <li><i class="tl__key tl__key--now"></i>Maintenant</li>
+    </ul>
+
+    @if (sections().length === 0) {
+      <p class="tl__empty">Aucun rendez-vous aujourd’hui.</p>
+    }
+    @for (section of sections(); track section.start) {
+      <section class="tl__section" [attr.aria-label]="section.title">
+        <h3 class="tl__title">{{ section.title }}</h3>
+        <div class="tl__scroll">
+          <div class="tl__grid">
+            <div class="tl__axis" aria-hidden="true">
+              <span class="tl__axis-label"></span>
+              <div class="tl__track tl__track--axis">
+                @for (tick of section.ticks; track tick.label) {
+                  <span class="tl__tick" [style.left.%]="tick.left">{{ tick.label }}</span>
+                }
+                @if (section.nowLeft !== null) { <span class="tl__now" [style.left.%]="section.nowLeft"></span> }
+              </div>
+              @if (!narrow()) { <span class="tl__note"></span> }
+            </div>
+            @for (view of section.rows; track view.row.appointmentId) {
+              <div
+                class="tl__row"
+                [attr.data-kind]="view.row.kind"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="view.name + ' : ' + view.note"
+                (click)="open(view)"
+                (keydown.enter)="open(view)"
+                (mouseenter)="showPopup(view, $event)"
+                (mouseleave)="hidePopup()"
+                (focus)="showPopup(view, $event)"
+                (blur)="hidePopup()"
+              >
+                <span class="tl__axis-label"><span class="tl__time">{{ view.time }}</span> {{ view.name }}</span>
+                <div class="tl__track">
+                  @for (tick of section.ticks; track tick.label) { <span class="tl__gridline" [style.left.%]="tick.left"></span> }
+                  <span class="tl__box {{ view.boxClass }}" [style.left.%]="view.box.left" [style.width.%]="view.box.width"></span>
+                  @if (view.wait; as wait) { <span class="tl__wait" [style.left.%]="wait.left" [style.width.%]="wait.width"></span> }
+                  @if (view.consultation; as consultation) {
+                    <span class="tl__consult" [class.tl__consult--live]="consultation.live" [style.left.%]="consultation.left" [style.width.%]="consultation.width"></span>
+                  }
+                  @if (view.arrival !== null) { <span class="tl__dot" [style.left.%]="view.arrival"></span> }
+                  @if (view.edgeLabel; as edge) { <span class="tl__edge">{{ edge }}</span> }
+                  @if (section.nowLeft !== null) { <span class="tl__now" [style.left.%]="section.nowLeft"></span> }
+                </div>
+                @if (!narrow()) { <span class="tl__note">{{ view.note }}</span> }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </section>
+  @if (hovered(); as hover) {
+    <div class="tl__popup" role="tooltip" [style.top.px]="hover.top" [style.left.px]="hover.left">
+      <p class="tl__popup-name">{{ hover.view.name }}</p>
+      <dl>
+        @for (line of hover.view.popup; track line.label) {
+          <div><dt>{{ line.label }}</dt><dd>{{ line.value }}</dd></div>
+        }
+      </dl>
+    </div>
+  }
+} @else if (store.timelineError(); as message) {
+  <p class="tl__error" role="alert">{{ message }}</p>
+} @else {
+  <p class="tl__empty" role="status">Chargement de la frise du jour…</p>
+}

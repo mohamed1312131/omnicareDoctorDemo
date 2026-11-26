@@ -1,0 +1,119 @@
+<div class="team-detail">
+  <a class="team-detail__back" routerLink="/doctor/settings" [queryParams]="{ tab: 'team' }">&larr; Retour à mon équipe</a>
+
+  @if (loading()) {
+    <oc-card title="Chargement">
+      <div class="team-detail__skeleton" role="status" aria-label="Chargement de la secrétaire">
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    </oc-card>
+  } @else if (loadError() !== null && member() === null) {
+    <oc-card title="Erreur">
+      <div class="team-detail__error" role="alert">
+        <span>{{ loadError() }}</span>
+        <oc-button variant="secondary" (click)="load()">Réessayer</oc-button>
+      </div>
+    </oc-card>
+  } @else if (member(); as item) {
+    <oc-card title="Secrétaire">
+      <div class="team-detail__header">
+        <oc-avatar [name]="memberName(item)" size="large" />
+        <div class="team-detail__identity">
+          <h2 class="team-detail__name">{{ memberName(item) }}</h2>
+          <p class="team-detail__email">{{ item.email }}</p>
+          <oc-status-badge [status]="statusTone(item)" [customLabel]="statusLabel(item)" />
+        </div>
+      </div>
+    </oc-card>
+
+    @if (actionError(); as message) {
+      <p class="team-detail__banner" role="alert">{{ message }}</p>
+    }
+
+    <oc-card title="Permissions" subtitle="Ce que cette secrétaire peut faire. L’accès aux dossiers médicaux n’est jamais délégué.">
+      <div class="team-detail__chips">
+        @for (permission of item.permissions; track permission) {
+          <span class="team-chip">{{ permissionLabel(permission) }}</span>
+        } @empty {
+          <span class="team-detail__muted">Aucune permission accordée</span>
+        }
+      </div>
+      @if (canEditPermissions(item.status)) {
+        <div class="team-detail__actions">
+          <oc-button variant="secondary" (click)="openPermissions()">Gérer les permissions</oc-button>
+        </div>
+      } @else {
+        <p class="team-detail__muted">Son accès est terminé : ses permissions ne peuvent plus être modifiées.</p>
+      }
+    </oc-card>
+
+    <oc-card title="Cabinets" subtitle="Elle ne voit et ne fait rien en dehors de ces cabinets.">
+      <p class="team-detail__value">{{ cabinetSummary(item) }}</p>
+      @if (canEditPermissions(item.status)) {
+        <div class="team-detail__actions">
+          <oc-button variant="secondary" (click)="openCabinets()">Modifier les cabinets</oc-button>
+        </div>
+      }
+    </oc-card>
+
+    <oc-card title="Historique">
+      <dl class="team-detail__grid">
+        <div><dt>Invitation envoyée le</dt><dd>{{ formatDateTime(item.invitedAt) }}</dd></div>
+        @if (item.status === 'INVITED' && item.invitationExpiresAt) {
+          <div>
+            <dt>{{ item.invitationExpired ? 'Invitation expirée le' : 'L’invitation expire le' }}</dt>
+            <dd>{{ formatDateTime(item.invitationExpiresAt) }}</dd>
+          </div>
+        }
+        <div><dt>Accès activé le</dt><dd>{{ item.activatedAt ? formatDateTime(item.activatedAt) : 'Pas encore activé' }}</dd></div>
+        @if (item.suspendedAt) { <div><dt>Suspendue le</dt><dd>{{ formatDateTime(item.suspendedAt) }}</dd></div> }
+        @if (item.endedAt) { <div><dt>Accès retiré le</dt><dd>{{ formatDateTime(item.endedAt) }}</dd></div> }
+      </dl>
+    </oc-card>
+
+    <oc-card title="Accès" subtitle="Actions sur cette secrétaire">
+      <div class="team-detail__actions">
+        @if (canResend(item.status)) {
+          <oc-button variant="secondary" [disabled]="busy()" (click)="resend()">Renvoyer l’invitation</oc-button>
+        }
+        @if (canSuspend(item.status)) {
+          <oc-button variant="secondary" [disabled]="busy()" (click)="requestAction('suspend')">Suspendre</oc-button>
+        }
+        @if (canReactivate(item.status)) {
+          <oc-button variant="primary" [disabled]="busy()" (click)="requestAction('reactivate')">Réactiver</oc-button>
+        }
+        @if (canEnd(item.status)) {
+          <oc-button variant="destructive" [disabled]="busy()" (click)="requestAction('end')">Mettre fin à l’accès</oc-button>
+        }
+        @if (!canResend(item.status) && !canSuspend(item.status) && !canReactivate(item.status) && !canEnd(item.status)) {
+          <p class="team-detail__muted">Aucune action n’est disponible : l’accès est terminé. Pour lui redonner accès, invitez-la de nouveau.</p>
+        }
+      </div>
+    </oc-card>
+
+    @if (permissionsOpen()) {
+      <app-permissions-dialog [member]="item" (saved)="onSaved('permissions')" (conflict)="onConflict()" (closed)="permissionsOpen.set(false)" />
+    }
+    @if (cabinetsOpen()) {
+      <app-cabinets-dialog [member]="item" (saved)="onSaved('cabinets')" (conflict)="onConflict()" (closed)="cabinetsOpen.set(false)" />
+    }
+  }
+
+  @if (confirmation(); as confirm) {
+    <oc-confirm-dialog
+      [open]="true"
+      [title]="confirm.title"
+      [message]="confirm.message"
+      [confirmLabel]="confirm.confirm"
+      cancelLabel="Annuler"
+      [destructive]="confirm.destructive"
+      [loading]="busy()"
+      (confirm)="confirmAction()"
+      (cancelled)="cancelAction()"
+      (openChange)="$event || cancelAction()"
+    />
+  }
+
+  <app-secretary-toast [message]="toaster.message()" />
+</div>

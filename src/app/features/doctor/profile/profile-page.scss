@@ -1,0 +1,12 @@
+:host { display: block; }
+.profile { display: grid; gap: 1rem; min-width: 0; }
+.profile__identity { display: flex; align-items: center; gap: 1.25rem; }
+.profile__name { margin: 0; font-size: 1.5rem; color: var(--oc-text-strong); }
+.profile__muted { margin: 0; color: var(--oc-text-muted); }
+.profile__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0; }
+.profile__facts dt { color: var(--oc-text-muted); font-size: 0.875rem; }
+.profile__facts dd { margin: 0.125rem 0 0; color: var(--oc-text-strong); font-weight: 600; }
+.profile__chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.profile__chip { padding: 0.125rem 0.625rem; border-radius: 999px; background: var(--oc-primary-tint); color: var(--oc-primary-dark); font-size: 0.8125rem; font-weight: 500; }
+.profile__error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; color: var(--oc-error-dark); }
+.profile__skeleton { display: grid; gap: 1rem; padding: 0.5rem 0; }

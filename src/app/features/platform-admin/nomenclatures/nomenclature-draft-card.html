@@ -1,0 +1,96 @@
+<section class="panel draft-card" aria-labelledby="draft-title" data-testid="draft-card">
+  <div class="draft-card__head">
+    <div>
+      <div class="draft-card__title-row">
+        <h2 id="draft-title">{{ draft().label }}</h2>
+        <oc-badge tone="attention">Brouillon</oc-badge>
+      </div>
+      <p class="meta">{{ draft().sourceRef }} · {{ importedText() }}</p>
+    </div>
+    <div class="actions">
+      <oc-button variant="ghost" [disabled]="busy()" (click)="discard.emit()" data-testid="discard-draft">Annuler ce brouillon</oc-button>
+      <oc-button variant="primary" leadingIcon="upload" [disabled]="busy() || !diff()" (click)="publish.emit()" data-testid="open-publish">Publier</oc-button>
+    </div>
+  </div>
+
+  @if (diffError(); as message) {
+    <p class="request-error" role="alert">{{ message }}</p>
+  } @else if (diff()) {
+    <p class="draft-card__summary" data-testid="draft-summary">{{ summary() }}</p>
+    @if (helpersText(); as helpers) {
+      <p class="draft-card__helpers" data-testid="draft-helpers">{{ helpers }}</p>
+    }
+    <p class="meta">{{ baseText() }} Ce brouillon n’est pas encore utilisé par les médecins.</p>
+
+    <oc-tabs variant="prominent" label="Changements de cette version" [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)" />
+
+    <div class="diff-panel" role="tabpanel" [attr.aria-label]="tab()">
+      @switch (tab()) {
+        @case ('added') {
+          @if (addedRows().length) {
+            <table data-testid="added-table"><thead><tr><th>Code</th><th>Libellé</th><th>Cotation</th></tr></thead><tbody>
+              @for (act of addedRows(); track act.code) {
+                <tr><td class="code">{{ act.code }}</td><td>{{ act.labelFr }}</td><td class="nowrap">{{ cotation(act.keyLetter, act.coefficient) }}</td></tr>
+              }
+            </tbody></table>
+          } @else { <oc-empty-state icon="results" title="Aucun acte ajouté" description="Cette version n’ajoute aucun acte." /> }
+        }
+        @case ('changed') {
+          @if (changedRows().length) {
+            <table data-testid="changed-table"><thead><tr><th>Code</th><th>Libellé</th><th>Avant</th><th>Après</th><th>Modifié</th></tr></thead><tbody>
+              @for (change of changedRows(); track change.code) {
+                <tr>
+                  <td class="code">{{ change.code }}</td>
+                  <td>{{ change.after.labelFr }}@if (change.fields.includes('LABEL')) { <div class="meta">Avant : {{ change.before.labelFr }}</div> }</td>
+                  <td class="nowrap">{{ cotation(change.before.keyLetter, change.before.coefficient) }}</td>
+                  <td class="nowrap">{{ cotation(change.after.keyLetter, change.after.coefficient) }}</td>
+                  <td>{{ changeText(change) }}</td>
+                </tr>
+              }
+            </tbody></table>
+          } @else { <oc-empty-state icon="results" title="Aucun acte modifié" description="Aucun libellé ni aucune cotation ne change." /> }
+        }
+        @case ('removed') {
+          @if (removedRows().length) {
+            <table data-testid="removed-table"><thead><tr><th>Code</th><th>Libellé</th><th>Cotation</th></tr></thead><tbody>
+              @for (act of removedRows(); track act.code) {
+                <tr><td class="code">{{ act.code }}</td><td>{{ act.labelFr }}</td><td class="nowrap">{{ cotation(act.keyLetter, act.coefficient) }}</td></tr>
+              }
+            </tbody></table>
+          } @else { <oc-empty-state icon="results" title="Aucun acte supprimé" description="Tous les actes de la version en vigueur sont conservés." /> }
+        }
+        @case ('bundles') {
+          @if (diff()!.affectedPanels.length || diff()!.affectedAliases.length) {
+            <p class="meta">Ces bilans et raccourcis contiennent un acte supprimé : ils seront masqués aux médecins jusqu’à leur correction.</p>
+            <table data-testid="bundles-table"><thead><tr><th>Bilan ou raccourci</th><th>Actes supprimés</th></tr></thead><tbody>
+              @for (panel of diff()!.affectedPanels; track panel.panelId) {
+                <tr><td>{{ panel.label }}</td><td class="code">{{ panel.removedCodes.join(', ') }}</td></tr>
+              }
+              @for (alias of diff()!.affectedAliases; track alias.alias + alias.code) {
+                <tr><td>« {{ alias.alias }} »</td><td class="code">{{ alias.code }}</td></tr>
+              }
+            </tbody></table>
+          } @else { <oc-empty-state icon="results" title="Aucun bilan concerné" description="Aucun bilan ni raccourci ne contient d’acte supprimé." /> }
+        }
+        @case ('helpers') {
+          <p class="meta">Noms courts et abréviations lus dans ce fichier. Ils ne sont montrés aux médecins qu’une fois vérifiés par un médecin nommé au moment de « Publier ».</p>
+          <table data-testid="helpers-table"><thead><tr><th>Code</th><th>Libellé officiel</th><th>Nom court</th><th>Abréviations</th></tr></thead><tbody>
+            @for (item of helperRows(); track item.code) {
+              <tr>
+                <td class="code">{{ item.code }}</td>
+                <td><span class="clamp-2" [attr.title]="item.labelFr">{{ item.labelFr }}</span></td>
+                <td>{{ item.labelShort ?? '—' }}</td>
+                <td>{{ aliasesText(item.aliases) }}</td>
+              </tr>
+            }
+          </tbody></table>
+        }
+      }
+      @if (remaining() > 0) {
+        <div class="actions"><oc-button variant="quiet" (click)="showMore()" data-testid="show-more">{{ remainingText() }}</oc-button></div>
+      }
+    </div>
+  } @else {
+    <p class="meta" role="status">Comparaison avec la version en vigueur…</p>
+  }
+</section>

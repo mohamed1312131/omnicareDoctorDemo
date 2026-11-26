@@ -1,0 +1,296 @@
+{
+  "description": "French posology text of a PRESCRIPTION medication, as printed on the standard ordonnance PDF by omnicare-mrs internal/artifacts/posology_fr.go. Shared test vectors: Angular and Flutter previews must produce the same strings. Each medication is a PRESCRIPTION v3 or v4 item with its stored snake_case keys; keys the text does not use (item_id, medication_ref, form, dci…) are ignored. title = first PDF line after « N. »; posology = dose · route · frequency (times_per_day, then text) · meal · « si besoin » · « N fois par jour au maximum » · duration; line = posology plus « Traitement au long cours », « Quantité : N », « Consignes : … » when present. Separator is ' · ' (U+00B7 middle dot with spaces). meal: BEFORE « avant les repas », DURING « au milieu des repas », AFTER « après les repas » (case-insensitive, blank = absent). as_needed true prints « si besoin »; max_per_day N prints « N fois par jour au maximum », with or without as_needed. meal null, as_needed false and max_per_day null print nothing, so a v3 line prints exactly as in version 1. Unknown enum values print as stored. Display text only: no default, no clinical rule.",
+  "version": 3,
+  "changes": "v2 (G-10, 2026-11-20): adds meal, as_needed and max_per_day (PRESCRIPTION v4). The 10 version-1 cases and pdf_golden are unchanged, byte for byte. v3 (G-10 C5b, 2026-11-21): 14 cases for the dose units and routes accepted in PRESCRIPTION v4 only: SUPPOSITORY « suppositoire / suppositoires », PESSARY « ovule / ovules », AMPOULE « ampoule / ampoules », SPRAY « pulvérisation / pulvérisations », PATCH « patch / patchs », DOSE « dose / doses », BUCCAL « voie buccale », TRANSDERMAL « voie transdermique » (French words REQUIRE MEDICAL VALIDATION by the D5 doctor; same plural rule: from 2, so ½ and 1,5 stay singular). The 25 version-2 cases and pdf_golden are unchanged, byte for byte. Medicine names are illustrative.",
+  "cases": [
+    {
+      "name": "tablet_oral_times_per_day_days",
+      "medication": {"name": "DOLIPRANE", "strength": "1000 mg", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 3}, "duration": {"value": 5, "unit": "DAY"}, "long_term": false},
+      "title": "DOLIPRANE 1000 mg",
+      "posology": "1 comprimé · voie orale · 3 fois par jour · pendant 5 jours",
+      "line": "1 comprimé · voie orale · 3 fois par jour · pendant 5 jours"
+    },
+    {
+      "name": "half_tablet_singular_week",
+      "medication": {"name": "LEXOMIL", "strength": "6 mg", "dose": {"amount": 0.5, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 1}, "duration": {"value": 1, "unit": "WEEK"}, "long_term": false},
+      "title": "LEXOMIL 6 mg",
+      "posology": "½ comprimé · voie orale · 1 fois par jour · pendant 1 semaine",
+      "line": "½ comprimé · voie orale · 1 fois par jour · pendant 1 semaine"
+    },
+    {
+      "name": "text_frequency_capsules",
+      "medication": {"name": "AMOXICILLINE", "strength": "500 mg", "dose": {"amount": 2, "unit": "CAPSULE"}, "route": "ORAL", "frequency": {"text": "matin et soir"}, "duration": {"value": 7, "unit": "DAY"}, "long_term": false},
+      "title": "AMOXICILLINE 500 mg",
+      "posology": "2 gélules · voie orale · matin et soir · pendant 7 jours",
+      "line": "2 gélules · voie orale · matin et soir · pendant 7 jours"
+    },
+    {
+      "name": "long_term_without_duration",
+      "medication": {"name": "LEVOTHYROX", "strength": "75 µg", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 1}, "long_term": true},
+      "title": "LEVOTHYROX 75 µg",
+      "posology": "1 comprimé · voie orale · 1 fois par jour",
+      "line": "1 comprimé · voie orale · 1 fois par jour · Traitement au long cours"
+    },
+    {
+      "name": "quantity_and_instructions_month",
+      "medication": {"name": "VENTOLINE", "strength": "100 µg/dose", "dose": {"amount": 2, "unit": "PUFF"}, "route": "INHALED", "frequency": {"times_per_day": 4}, "duration": {"value": 1, "unit": "MONTH"}, "long_term": false, "quantity": 1, "instructions": "En cas de gêne respiratoire"},
+      "title": "VENTOLINE 100 µg/dose",
+      "posology": "2 bouffées · voie inhalée · 4 fois par jour · pendant 1 mois",
+      "line": "2 bouffées · voie inhalée · 4 fois par jour · pendant 1 mois · Quantité : 1 · Consignes : En cas de gêne respiratoire"
+    },
+    {
+      "name": "decimal_amount_ml_plural_months",
+      "medication": {"name": "SIROP", "dose": {"amount": 1.5, "unit": "ML"}, "route": "ORAL", "frequency": {"times_per_day": 2, "text": "après les repas"}, "duration": {"value": 3, "unit": "MONTH"}, "long_term": false},
+      "title": "SIROP",
+      "posology": "1,5 ml · voie orale · 2 fois par jour · après les repas · pendant 3 mois",
+      "line": "1,5 ml · voie orale · 2 fois par jour · après les repas · pendant 3 mois"
+    },
+    {
+      "name": "invariable_units",
+      "medication": {"name": "INSULINE", "dose": {"amount": 10, "unit": "IU"}, "route": "SC", "frequency": {"times_per_day": 1}, "long_term": true, "quantity": 3},
+      "title": "INSULINE",
+      "posology": "10 UI · voie sous-cutanée · 1 fois par jour",
+      "line": "10 UI · voie sous-cutanée · 1 fois par jour · Traitement au long cours · Quantité : 3"
+    },
+    {
+      "name": "code_only_title",
+      "medication": {"medication_code": "DPM-0001", "dose": {"amount": 500, "unit": "MG"}, "route": "IV", "frequency": {"times_per_day": 2}, "duration": {"value": 2, "unit": "DAY"}, "long_term": false},
+      "title": "DPM-0001",
+      "posology": "500 mg · voie intraveineuse · 2 fois par jour · pendant 2 jours",
+      "line": "500 mg · voie intraveineuse · 2 fois par jour · pendant 2 jours"
+    },
+    {
+      "name": "unknown_enum_values_print_raw",
+      "medication": {"name": "ANCIEN", "dose": {"amount": 2, "unit": "cuillère"}, "route": "per os", "frequency": {"times_per_day": 3}, "duration": {"value": 10, "unit": "FORTNIGHT"}},
+      "title": "ANCIEN",
+      "posology": "2 cuillère · per os · 3 fois par jour · pendant 10 FORTNIGHT",
+      "line": "2 cuillère · per os · 3 fois par jour · pendant 10 FORTNIGHT"
+    },
+    {
+      "name": "lowercase_v2_values",
+      "medication": {"name": "ANCIEN V2", "dose": {"amount": 1, "unit": "mg"}, "route": "oral", "frequency": {"times_per_day": 1}, "duration": {"value": 1, "unit": "day"}},
+      "title": "ANCIEN V2",
+      "posology": "1 mg · voie orale · 1 fois par jour · pendant 1 jour",
+      "line": "1 mg · voie orale · 1 fois par jour · pendant 1 jour"
+    },
+    {
+      "name": "v4_meal_after_days",
+      "medication": {"medication_ref": {"system": "OMNICARE_PRODUCT", "code": "1042"}, "name": "DOLIPRANE", "strength": "1000 mg", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 3}, "meal": "AFTER", "as_needed": false, "max_per_day": null, "duration": {"value": 5, "unit": "DAY"}, "long_term": false},
+      "title": "DOLIPRANE 1000 mg",
+      "posology": "1 comprimé · voie orale · 3 fois par jour · après les repas · pendant 5 jours",
+      "line": "1 comprimé · voie orale · 3 fois par jour · après les repas · pendant 5 jours"
+    },
+    {
+      "name": "v4_meal_before_long_term",
+      "medication": {"name": "OMEPRAZOLE", "strength": "20 mg", "dose": {"amount": 1, "unit": "CAPSULE"}, "route": "ORAL", "frequency": {"times_per_day": 1}, "meal": "BEFORE", "as_needed": false, "long_term": true},
+      "title": "OMEPRAZOLE 20 mg",
+      "posology": "1 gélule · voie orale · 1 fois par jour · avant les repas",
+      "line": "1 gélule · voie orale · 1 fois par jour · avant les repas · Traitement au long cours"
+    },
+    {
+      "name": "v4_meal_during_days",
+      "medication": {"name": "Amoxicilline", "strength": "1 g", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 2}, "meal": "DURING", "as_needed": false, "duration": {"value": 7, "unit": "DAY"}, "long_term": false},
+      "title": "Amoxicilline 1 g",
+      "posology": "1 comprimé · voie orale · 2 fois par jour · au milieu des repas · pendant 7 jours",
+      "line": "1 comprimé · voie orale · 2 fois par jour · au milieu des repas · pendant 7 jours"
+    },
+    {
+      "name": "v4_meal_with_text_frequency",
+      "medication": {"name": "AUGMENTIN", "strength": "1 g/125 mg", "dose": {"amount": 1, "unit": "SACHET"}, "route": "ORAL", "frequency": {"text": "matin et soir"}, "meal": "BEFORE", "as_needed": false, "duration": {"value": 8, "unit": "DAY"}, "long_term": false},
+      "title": "AUGMENTIN 1 g/125 mg",
+      "posology": "1 sachet · voie orale · matin et soir · avant les repas · pendant 8 jours",
+      "line": "1 sachet · voie orale · matin et soir · avant les repas · pendant 8 jours"
+    },
+    {
+      "name": "v4_meal_lowercase",
+      "medication": {"name": "SIROP", "dose": {"amount": 5, "unit": "ML"}, "route": "ORAL", "frequency": {"times_per_day": 3}, "meal": "after", "as_needed": false, "duration": {"value": 5, "unit": "DAY"}},
+      "title": "SIROP",
+      "posology": "5 ml · voie orale · 3 fois par jour · après les repas · pendant 5 jours",
+      "line": "5 ml · voie orale · 3 fois par jour · après les repas · pendant 5 jours"
+    },
+    {
+      "name": "v4_meal_unknown_prints_raw",
+      "medication": {"name": "ANCIEN V4", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 1}, "meal": "BEDTIME", "as_needed": false, "duration": {"value": 10, "unit": "DAY"}},
+      "title": "ANCIEN V4",
+      "posology": "1 comprimé · voie orale · 1 fois par jour · BEDTIME · pendant 10 jours",
+      "line": "1 comprimé · voie orale · 1 fois par jour · BEDTIME · pendant 10 jours"
+    },
+    {
+      "name": "v4_meal_blank_is_absent",
+      "medication": {"name": "DOLIPRANE", "strength": "500 mg", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 3}, "meal": "  ", "as_needed": false, "duration": {"value": 3, "unit": "DAY"}},
+      "title": "DOLIPRANE 500 mg",
+      "posology": "1 comprimé · voie orale · 3 fois par jour · pendant 3 jours",
+      "line": "1 comprimé · voie orale · 3 fois par jour · pendant 3 jours"
+    },
+    {
+      "name": "v4_as_needed_with_max_no_times",
+      "medication": {"name": "DOLIPRANE", "strength": "500 mg", "dose": {"amount": 2, "unit": "TABLET"}, "route": "ORAL", "frequency": {"text": "toutes les 4 heures"}, "as_needed": true, "max_per_day": 6, "duration": {"value": 5, "unit": "DAY"}, "long_term": false},
+      "title": "DOLIPRANE 500 mg",
+      "posology": "2 comprimés · voie orale · toutes les 4 heures · si besoin · 6 fois par jour au maximum · pendant 5 jours",
+      "line": "2 comprimés · voie orale · toutes les 4 heures · si besoin · 6 fois par jour au maximum · pendant 5 jours"
+    },
+    {
+      "name": "v4_as_needed_with_max_structure_only",
+      "medication": {"name": "DOLIPRANE", "strength": "500 mg", "dose": {"amount": 2, "unit": "TABLET"}, "route": "ORAL", "as_needed": true, "max_per_day": 6},
+      "title": "DOLIPRANE 500 mg",
+      "posology": "2 comprimés · voie orale · si besoin · 6 fois par jour au maximum",
+      "line": "2 comprimés · voie orale · si besoin · 6 fois par jour au maximum"
+    },
+    {
+      "name": "v4_as_needed_without_max",
+      "medication": {"name": "SPASFON", "strength": "80 mg", "dose": {"amount": 2, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 3}, "as_needed": true, "max_per_day": null, "duration": {"value": 3, "unit": "DAY"}, "long_term": false},
+      "title": "SPASFON 80 mg",
+      "posology": "2 comprimés · voie orale · 3 fois par jour · si besoin · pendant 3 jours",
+      "line": "2 comprimés · voie orale · 3 fois par jour · si besoin · pendant 3 jours"
+    },
+    {
+      "name": "v4_max_without_as_needed",
+      "medication": {"name": "IBUPROFENE", "strength": "400 mg", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 2}, "meal": "DURING", "as_needed": false, "max_per_day": 3, "duration": {"value": 5, "unit": "DAY"}, "long_term": false},
+      "title": "IBUPROFENE 400 mg",
+      "posology": "1 comprimé · voie orale · 2 fois par jour · au milieu des repas · 3 fois par jour au maximum · pendant 5 jours",
+      "line": "1 comprimé · voie orale · 2 fois par jour · au milieu des repas · 3 fois par jour au maximum · pendant 5 jours"
+    },
+    {
+      "name": "v4_max_singular",
+      "medication": {"name": "ZOLPIDEM", "strength": "10 mg", "dose": {"amount": 0.5, "unit": "TABLET"}, "route": "ORAL", "frequency": {"text": "au coucher"}, "as_needed": true, "max_per_day": 1, "duration": {"value": 2, "unit": "WEEK"}, "long_term": false},
+      "title": "ZOLPIDEM 10 mg",
+      "posology": "½ comprimé · voie orale · au coucher · si besoin · 1 fois par jour au maximum · pendant 2 semaines",
+      "line": "½ comprimé · voie orale · au coucher · si besoin · 1 fois par jour au maximum · pendant 2 semaines"
+    },
+    {
+      "name": "v4_as_needed_long_term_nasal",
+      "medication": {"medication_ref": {"system": "NONE"}, "name": "Sérum physiologique unidoses", "dose": {"amount": 1, "unit": "APPLICATION"}, "route": "NASAL", "frequency": {"times_per_day": 3}, "as_needed": true, "max_per_day": 6, "long_term": true},
+      "title": "Sérum physiologique unidoses",
+      "posology": "1 application · voie nasale · 3 fois par jour · si besoin · 6 fois par jour au maximum",
+      "line": "1 application · voie nasale · 3 fois par jour · si besoin · 6 fois par jour au maximum · Traitement au long cours"
+    },
+    {
+      "name": "v4_every_field",
+      "medication": {"name": "VENTOLINE", "strength": "100 µg/dose", "dose": {"amount": 2, "unit": "PUFF"}, "route": "INHALED", "frequency": {"times_per_day": 2, "text": "matin et soir"}, "meal": "BEFORE", "as_needed": true, "max_per_day": 8, "duration": {"value": 1, "unit": "MONTH"}, "long_term": false, "quantity": 2, "instructions": "Rincer la bouche après usage"},
+      "title": "VENTOLINE 100 µg/dose",
+      "posology": "2 bouffées · voie inhalée · 2 fois par jour · matin et soir · avant les repas · si besoin · 8 fois par jour au maximum · pendant 1 mois",
+      "line": "2 bouffées · voie inhalée · 2 fois par jour · matin et soir · avant les repas · si besoin · 8 fois par jour au maximum · pendant 1 mois · Quantité : 2 · Consignes : Rincer la bouche après usage"
+    },
+    {
+      "name": "v4_new_fields_empty_same_as_v3",
+      "medication": {"name": "DOLIPRANE", "strength": "1000 mg", "dose": {"amount": 1, "unit": "TABLET"}, "route": "ORAL", "frequency": {"times_per_day": 3}, "meal": null, "as_needed": false, "max_per_day": null, "duration": {"value": 5, "unit": "DAY"}, "long_term": false},
+      "title": "DOLIPRANE 1000 mg",
+      "posology": "1 comprimé · voie orale · 3 fois par jour · pendant 5 jours",
+      "line": "1 comprimé · voie orale · 3 fois par jour · pendant 5 jours"
+    },
+    {
+      "name": "v4_suppository_rectal",
+      "medication": {"medication_ref": {"system": "NONE"}, "name": "Paracétamol", "strength": "300 mg", "dose": {"amount": 1, "unit": "SUPPOSITORY"}, "route": "RECTAL", "frequency": {"times_per_day": 3}, "as_needed": false, "duration": {"value": 3, "unit": "DAY"}, "long_term": false},
+      "title": "Paracétamol 300 mg",
+      "posology": "1 suppositoire · voie rectale · 3 fois par jour · pendant 3 jours",
+      "line": "1 suppositoire · voie rectale · 3 fois par jour · pendant 3 jours"
+    },
+    {
+      "name": "v4_suppositories_plural_text_frequency",
+      "medication": {"name": "Glycérine", "dose": {"amount": 2, "unit": "SUPPOSITORY"}, "route": "RECTAL", "frequency": {"text": "le soir"}, "as_needed": false, "duration": {"value": 5, "unit": "DAY"}},
+      "title": "Glycérine",
+      "posology": "2 suppositoires · voie rectale · le soir · pendant 5 jours",
+      "line": "2 suppositoires · voie rectale · le soir · pendant 5 jours"
+    },
+    {
+      "name": "v4_pessary_vaginal",
+      "medication": {"name": "Éconazole", "strength": "150 mg", "dose": {"amount": 1, "unit": "PESSARY"}, "route": "VAGINAL", "frequency": {"times_per_day": 1}, "as_needed": false, "duration": {"value": 3, "unit": "DAY"}, "long_term": false},
+      "title": "Éconazole 150 mg",
+      "posology": "1 ovule · voie vaginale · 1 fois par jour · pendant 3 jours",
+      "line": "1 ovule · voie vaginale · 1 fois par jour · pendant 3 jours"
+    },
+    {
+      "name": "v4_pessaries_plural_week",
+      "medication": {"name": "Éconazole", "strength": "150 mg", "dose": {"amount": 2, "unit": "PESSARY"}, "route": "VAGINAL", "frequency": {"times_per_day": 1}, "as_needed": false, "duration": {"value": 1, "unit": "WEEK"}},
+      "title": "Éconazole 150 mg",
+      "posology": "2 ovules · voie vaginale · 1 fois par jour · pendant 1 semaine",
+      "line": "2 ovules · voie vaginale · 1 fois par jour · pendant 1 semaine"
+    },
+    {
+      "name": "v4_ampoules_oral_plural_meal",
+      "medication": {"name": "Ampoules buvables", "dose": {"amount": 2, "unit": "AMPOULE"}, "route": "ORAL", "frequency": {"times_per_day": 2}, "meal": "BEFORE", "as_needed": false, "duration": {"value": 10, "unit": "DAY"}},
+      "title": "Ampoules buvables",
+      "posology": "2 ampoules · voie orale · 2 fois par jour · avant les repas · pendant 10 jours",
+      "line": "2 ampoules · voie orale · 2 fois par jour · avant les repas · pendant 10 jours"
+    },
+    {
+      "name": "v4_half_ampoule_singular",
+      "medication": {"name": "Ampoules buvables", "dose": {"amount": 0.5, "unit": "AMPOULE"}, "route": "ORAL", "frequency": {"times_per_day": 1}, "as_needed": false, "duration": {"value": 2, "unit": "WEEK"}},
+      "title": "Ampoules buvables",
+      "posology": "½ ampoule · voie orale · 1 fois par jour · pendant 2 semaines",
+      "line": "½ ampoule · voie orale · 1 fois par jour · pendant 2 semaines"
+    },
+    {
+      "name": "v4_decimal_ampoule_singular",
+      "medication": {"name": "Ampoules buvables", "dose": {"amount": 1.5, "unit": "AMPOULE"}, "route": "ORAL", "frequency": {"times_per_day": 2}, "as_needed": false, "duration": {"value": 5, "unit": "DAY"}},
+      "title": "Ampoules buvables",
+      "posology": "1,5 ampoule · voie orale · 2 fois par jour · pendant 5 jours",
+      "line": "1,5 ampoule · voie orale · 2 fois par jour · pendant 5 jours"
+    },
+    {
+      "name": "v4_sprays_nasal_plural",
+      "medication": {"medication_ref": {"system": "NONE"}, "name": "Spray nasal", "dose": {"amount": 2, "unit": "SPRAY"}, "route": "NASAL", "frequency": {"times_per_day": 3}, "as_needed": false, "duration": {"value": 7, "unit": "DAY"}, "long_term": false},
+      "title": "Spray nasal",
+      "posology": "2 pulvérisations · voie nasale · 3 fois par jour · pendant 7 jours",
+      "line": "2 pulvérisations · voie nasale · 3 fois par jour · pendant 7 jours"
+    },
+    {
+      "name": "v4_spray_buccal_as_needed",
+      "medication": {"name": "Spray buccal", "dose": {"amount": 1, "unit": "SPRAY"}, "route": "BUCCAL", "frequency": {"times_per_day": 3}, "as_needed": true, "duration": {"value": 5, "unit": "DAY"}},
+      "title": "Spray buccal",
+      "posology": "1 pulvérisation · voie buccale · 3 fois par jour · si besoin · pendant 5 jours",
+      "line": "1 pulvérisation · voie buccale · 3 fois par jour · si besoin · pendant 5 jours"
+    },
+    {
+      "name": "v4_patch_transdermal_long_term",
+      "medication": {"name": "Patch", "dose": {"amount": 1, "unit": "PATCH"}, "route": "TRANSDERMAL", "frequency": {"times_per_day": 1}, "as_needed": false, "long_term": true, "quantity": 1},
+      "title": "Patch",
+      "posology": "1 patch · voie transdermique · 1 fois par jour",
+      "line": "1 patch · voie transdermique · 1 fois par jour · Traitement au long cours · Quantité : 1"
+    },
+    {
+      "name": "v4_patches_plural_month",
+      "medication": {"name": "Patch", "dose": {"amount": 2, "unit": "PATCH"}, "route": "TRANSDERMAL", "frequency": {"times_per_day": 1}, "as_needed": false, "duration": {"value": 1, "unit": "MONTH"}},
+      "title": "Patch",
+      "posology": "2 patchs · voie transdermique · 1 fois par jour · pendant 1 mois",
+      "line": "2 patchs · voie transdermique · 1 fois par jour · pendant 1 mois"
+    },
+    {
+      "name": "v4_dose_inhaled_as_needed_with_max",
+      "medication": {"name": "Inhalateur", "dose": {"amount": 1, "unit": "DOSE"}, "route": "INHALED", "frequency": {"times_per_day": 2}, "as_needed": true, "max_per_day": 4, "duration": {"value": 1, "unit": "MONTH"}},
+      "title": "Inhalateur",
+      "posology": "1 dose · voie inhalée · 2 fois par jour · si besoin · 4 fois par jour au maximum · pendant 1 mois",
+      "line": "1 dose · voie inhalée · 2 fois par jour · si besoin · 4 fois par jour au maximum · pendant 1 mois"
+    },
+    {
+      "name": "v4_doses_buccal_plural",
+      "medication": {"name": "Spray buccal", "dose": {"amount": 2, "unit": "DOSE"}, "route": "BUCCAL", "frequency": {"times_per_day": 3}, "as_needed": false, "duration": {"value": 7, "unit": "DAY"}},
+      "title": "Spray buccal",
+      "posology": "2 doses · voie buccale · 3 fois par jour · pendant 7 jours",
+      "line": "2 doses · voie buccale · 3 fois par jour · pendant 7 jours"
+    },
+    {
+      "name": "v4_added_values_lowercase",
+      "medication": {"name": "Patch", "dose": {"amount": 1, "unit": "patch"}, "route": "transdermal", "frequency": {"times_per_day": 1}, "as_needed": false, "duration": {"value": 3, "unit": "DAY"}},
+      "title": "Patch",
+      "posology": "1 patch · voie transdermique · 1 fois par jour · pendant 3 jours",
+      "line": "1 patch · voie transdermique · 1 fois par jour · pendant 3 jours"
+    }
+  ],
+  "pdf_golden": {
+    "description": "A v3 payload with the three named cases (text frequency, long-term, quantity + instructions) and general instructions, canonicalized by records.ValidatePayload, renders these body lines (between the document title and the verification footer).",
+    "cases": ["text_frequency_capsules", "long_term_without_duration", "quantity_and_instructions_month"],
+    "general_instructions": "Revoir dans 15 jours avec le bilan.",
+    "lines": [
+      "1. AMOXICILLINE 500 mg",
+      "   2 gélules · voie orale · matin et soir · pendant 7 jours",
+      "2. LEVOTHYROX 75 µg",
+      "   1 comprimé · voie orale · 1 fois par jour · Traitement au long cours",
+      "3. VENTOLINE 100 µg/dose",
+      "   2 bouffées · voie inhalée · 4 fois par jour · pendant 1 mois ·",
+      "   Quantité : 1 · Consignes : En cas de gêne respiratoire",
+      "",
+      "Consignes générales : Revoir dans 15 jours avec le bilan."
+    ]
+  }
+}

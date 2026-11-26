@@ -1,0 +1,62 @@
+<div class="profile">
+  <oc-page-header title="Mon profil" subtitle="Vos informations et ce que votre médecin vous permet de faire." />
+
+  @if (context.loading() && context.me() === null) {
+    <oc-card title="Chargement">
+      <div class="profile__skeleton" role="status" aria-label="Chargement de votre profil">
+        <oc-skeleton variant="block" />
+        <oc-skeleton variant="block" />
+      </div>
+    </oc-card>
+  } @else if (context.error() !== null && context.me() === null) {
+    <oc-card title="Erreur">
+      <div class="profile__error" role="alert">
+        <span>{{ context.error() }}</span>
+        <oc-button variant="secondary" (click)="context.load()">Réessayer</oc-button>
+      </div>
+    </oc-card>
+  } @else if (context.me(); as me) {
+    <oc-card title="Identité">
+      <div class="profile__identity">
+        <oc-avatar [name]="displayName()" size="large" />
+        <div>
+          <h2 class="profile__name">{{ displayName() }}</h2>
+          @if (context.secretaryEmail(); as email) {
+            <p class="profile__muted">{{ email }}</p>
+          }
+        </div>
+      </div>
+    </oc-card>
+
+    <oc-card title="Mon médecin">
+      <dl class="profile__facts">
+        <div>
+          <dt>Médecin</dt>
+          <dd>{{ me.doctor.displayName }}</dd>
+        </div>
+        <div>
+          <dt>Mes cabinets</dt>
+          <dd>{{ cabinets() }}</dd>
+        </div>
+        @if (fee(); as value) {
+          <div>
+            <dt>Tarif de consultation</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        }
+      </dl>
+    </oc-card>
+
+    <oc-card title="Mes permissions" subtitle="Définies par votre médecin, qui peut les modifier. L’accès aux dossiers médicaux n’est jamais délégué.">
+      <div class="profile__chips">
+        @for (permission of me.permissions; track permission) {
+          <span class="profile__chip">{{ permissionLabel(permission) }}</span>
+        } @empty {
+          <span class="profile__muted">Aucune permission accordée</span>
+        }
+      </div>
+    </oc-card>
+  }
+
+  <app-account-security-section />
+</div>

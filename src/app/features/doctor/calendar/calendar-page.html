@@ -1,0 +1,154 @@
+<app-calendar-view
+  #calendarView
+  [model]="viewModel()"
+  [presentation]="presentation()"
+  [month]="monthInput()"
+  [day]="dayInput()"
+  (action)="handleViewAction($event)"
+>
+  <app-calendar-detail-panel #detailPanel calendarDetail />
+</app-calendar-view>
+
+<app-quick-booking-drawer
+  [open]="quickBookingOpen()"
+  [preselectedStart]="quickBookingStart()"
+  (openChange)="quickBookingOpen.set($event)"
+  (appointmentCreated)="onQuickBookingCreated($event)"
+/>
+
+  <nz-modal
+    [nzVisible]="selectedException() !== null"
+    nzTitle="Détail de l'exception"
+    [nzClosable]="true"
+    [nzMaskClosable]="true"
+    [nzKeyboard]="true"
+    [nzWidth]="420"
+    (nzOnCancel)="closeExceptionDetail()"
+  >
+    <ng-template nzModalContent>
+      @if (selectedException(); as exception) {
+        <div class="omnicare-exception-panel">
+          <dl class="omnicare-exception-panel__grid">
+            <div>
+              <dt>Date</dt>
+              <dd>{{ frenchDate(exception.exceptionDate) }}</dd>
+            </div>
+            <div>
+              <dt>Horaire</dt>
+              <dd>{{ exception.startTime }} — {{ exception.endTime }}</dd>
+            </div>
+            <div>
+              <dt>Type</dt>
+              <dd>{{ exception.type === 'BLOCK' ? 'Blocage' : 'Ouverture exceptionnelle' }}</dd>
+            </div>
+            <div>
+              <dt>Motif</dt>
+              <dd>{{ exception.reason ?? '—' }}</dd>
+            </div>
+          </dl>
+          @if (exceptionFormError(); as error) {
+            <p class="omnicare-exception-panel__error" role="alert">{{ error }}</p>
+          }
+        </div>
+      }
+    </ng-template>
+    <ng-template nzModalFooter
+      ><oc-button variant="secondary" size="small" (click)="closeExceptionDetail()"
+        >Fermer</oc-button
+      ><oc-button
+        variant="primary"
+        size="small"
+        [loading]="deletingException()"
+        (click)="confirmDeleteException()"
+        >Supprimer l'exception</oc-button
+      ></ng-template
+    >
+  </nz-modal>
+
+  <nz-modal
+    [nzVisible]="exceptionFormOpen()"
+    nzTitle="Ajouter une exception"
+    [nzClosable]="true"
+    [nzMaskClosable]="true"
+    [nzKeyboard]="true"
+    [nzWidth]="420"
+    (nzOnCancel)="closeExceptionForm()"
+  >
+    <ng-template nzModalContent>
+      <form
+        class="omnicare-exception-panel"
+        [formGroup]="exceptionForm"
+        (ngSubmit)="saveException()"
+      >
+        <div class="omnicare-exception-form">
+          <div role="group" aria-labelledby="calendarExceptionTypeLabel">
+            <span id="calendarExceptionTypeLabel">Type</span>
+            <nz-radio-group formControlName="type" nzButtonStyle="solid">
+              <label nz-radio-button nzValue="BLOCK">Bloquer (indisponible)</label>
+              <label nz-radio-button nzValue="EXTRA">Ouverture exceptionnelle</label>
+            </nz-radio-group>
+          </div>
+          <label for="calendarExceptionDate"
+            ><span>Date</span
+            ><oc-date-field controlId="calendarExceptionDate" formControlName="date" [allowClear]="false"
+          /></label>
+          <div role="group" aria-labelledby="calendarExceptionScopeLabel">
+            <span id="calendarExceptionScopeLabel">Durée</span>
+            <nz-radio-group formControlName="scope" nzButtonStyle="solid">
+              <label nz-radio-button nzValue="FULL_DAY">Toute la journée de travail</label>
+              <label nz-radio-button nzValue="TIME_WINDOW">Plage horaire</label>
+            </nz-radio-group>
+          </div>
+          @if (exceptionForm.controls.scope.value === 'FULL_DAY') {
+            <p class="omnicare-exception-panel__hint">
+              Le blocage utilisera exactement les heures de travail configurées pour ce jour.
+            </p>
+          } @else {
+            <div class="omnicare-exception-form__row">
+              <label for="calendarExceptionStart">
+                <span>Début</span>
+                <oc-time-field
+                  controlId="calendarExceptionStart"
+                  formControlName="startTime"
+                  [allowClear]="false"
+                  [invalid]="exceptionForm.touched && exceptionForm.hasError('timeWindowOrder')"
+                />
+              </label>
+              <label for="calendarExceptionEnd">
+                <span>Fin</span>
+                <oc-time-field
+                  controlId="calendarExceptionEnd"
+                  formControlName="endTime"
+                  [allowClear]="false"
+                  [invalid]="exceptionForm.touched && exceptionForm.hasError('timeWindowOrder')"
+                />
+              </label>
+            </div>
+            @if (exceptionForm.touched && exceptionForm.hasError('timeWindowOrder')) {
+              <p class="omnicare-exception-panel__error" role="alert">
+                L'heure de début doit précéder l'heure de fin.
+              </p>
+            }
+          }
+          <label
+            ><span>Motif</span><input nz-input type="text" formControlName="reason" placeholder="Optionnel"
+          /></label>
+        </div>
+        @if (exceptionFormError(); as error) {
+          <p class="omnicare-exception-panel__error" role="alert">{{ error }}</p>
+        }
+      </form>
+    </ng-template>
+    <ng-template nzModalFooter
+      ><oc-button type="button" variant="secondary" size="small" (click)="closeExceptionForm()"
+        >Annuler</oc-button
+      ><oc-button
+        type="submit"
+        variant="primary"
+        size="small"
+        [loading]="exceptionSaving()"
+        (click)="saveException()"
+        >Enregistrer</oc-button
+      ></ng-template
+    >
+  </nz-modal>

@@ -1,0 +1,251 @@
+<main class="settings-page" [class.settings-page--v2]="settingsV2">
+  <ng-template #sectionContent>
+      <section class="settings-page__content" [attr.aria-label]="'Paramètres — ' + activeTab()">
+        @if (activeTab() === 'profile') {
+          <app-professional-profile-section />
+        }
+
+        @if (activeTab() === 'cabinets') {
+          <app-cabinet-settings-section />
+        }
+
+        @if (activeTab() === 'schedule') {
+          <div class="settings-page__schedule">
+
+            <div class="settings-page__context-note" role="note">
+              <strong>Planning commun à tous vos cabinets</strong>
+              <span>
+                Ces horaires définissent votre disponibilité habituelle et s'appliquent actuellement
+                à tous vos cabinets.
+              </span>
+            </div>
+
+            <app-schedule-week-card
+              [rules]="displayRules()"
+              [loading]="scheduleLoading()"
+              [loadError]="scheduleLoadError()"
+              [error]="scheduleError()"
+              [success]="scheduleSuccess()"
+              [blocked]="scheduleMutationBlocked()"
+              [selected]="selectedScheduleDays()"
+              (selectDay)="toggleScheduleDay($event.day, $event.selected)"
+              (editDay)="openEditDay($event)"
+              (closeDay)="markDayClosed($event)"
+              (copyRule)="openCopyRule($event)"
+              (copyToWorkdays)="
+                openCopyRule($event);
+                bulkEditorDays.set(['TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'])
+              "
+              (ruleChange)="onRuleSaved($event)"
+              (setup)="openInitialSetup()"
+              (bulkEdit)="openBulkEdit()"
+            >
+              @if (capabilities.allows('viewAgenda')) {
+                <app-setting-row
+                  label="Fermetures et congés"
+                  help="Les fermetures temporaires et indisponibilités se gèrent depuis le calendrier."
+                >
+                  <oc-button variant="secondary" size="small" trailingIcon="arrow-right" (click)="openCalendar()">
+                    Gérer les fermetures dans le Calendrier
+                  </oc-button>
+                </app-setting-row>
+              }
+            </app-schedule-week-card>
+
+            @if (settingsV2) {
+              <div class="settings-page__save-bar">
+                <div class="settings-page__save-actions">
+                  <oc-button
+                    variant="primary"
+                    [disabled]="!scheduleDirty() || ruleSaving()"
+                    [loading]="ruleSaving()"
+                    (click)="saveSchedule()"
+                  >
+                    Enregistrer
+                  </oc-button>
+                  <oc-button
+                    variant="secondary"
+                    [disabled]="!scheduleDirty() || ruleSaving()"
+                    (click)="discardScheduleChanges()"
+                  >
+                    Annuler les modifications
+                  </oc-button>
+                </div>
+                <p class="settings-page__save-note">
+                  S'applique aux nouveaux créneaux dès l'enregistrement. Les rendez-vous déjà pris ne changent pas.
+                </p>
+              </div>
+            }
+
+            <p class="settings-page__appointment-note" role="note">
+              <strong>Les rendez-vous existants restent inchangés.</strong>
+              Les modifications s’appliquent uniquement aux disponibilités futures.
+            </p>
+          </div>
+        }
+
+        @if (activeTab() === 'services') {
+          <app-services-settings-section
+            (urgentConfigurationDirtyChange)="urgentConfigurationDirty.set($event)"
+          />
+        }
+
+        @if (activeTab() === 'documents') {
+          <div class="settings-page__schedule">
+            <app-document-templates-section />
+          </div>
+        }
+
+        @if (activeTab() === 'account') {
+          <app-account-security-section />
+        }
+
+        @if (activeTab() === 'notifications') {
+          <app-notification-settings-section />
+        }
+
+        @if (activeTab() === 'waiting-room') {
+          @if (settingsV2) {
+            <app-waiting-room-settings-v2 />
+          } @else {
+            <app-waiting-room-settings-section />
+          }
+        }
+
+        @if (activeTab() === 'team') {
+          @if (settingsV2) {
+            <app-team-members-section [embedded]="true" />
+          } @else {
+            <app-team-page [embedded]="true" />
+          }
+        }
+      </section>
+  </ng-template>
+
+  <div class="settings-page__frame">
+    @if (settingsV2) {
+      <oc-page-header
+        title="Paramètres"
+        subtitle="Votre profil, votre cabinet, votre équipe et votre compte."
+      />
+
+      <div class="settings-v2">
+        <nav
+          class="settings-menu"
+          [class.settings-menu--open]="menuOpen()"
+          aria-label="Sections des paramètres"
+        >
+          <button
+            type="button"
+            class="settings-menu__toggle"
+            [attr.aria-expanded]="menuOpen()"
+            aria-controls="settings-menu-panel"
+            (click)="toggleMenu()"
+          >
+            <span>Section : {{ activeEntry()?.label }}</span>
+            <span class="settings-menu__chevron" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="settings-menu__panel" id="settings-menu-panel">
+            <input
+              class="settings-menu__search"
+              type="search"
+              autocomplete="off"
+              placeholder="Rechercher un réglage"
+              aria-label="Rechercher un réglage"
+              [value]="searchQuery()"
+              (input)="onSearchInput($event)"
+            />
+
+            @for (group of menuGroups(); track group.label) {
+              <p class="settings-menu__group">{{ group.label }}</p>
+              <ul class="settings-menu__list">
+                @for (entry of group.entries; track entry.key) {
+                  <li>
+                    <button
+                      type="button"
+                      class="settings-menu__entry"
+                      [class.settings-menu__entry--active]="entry.legacyId === activeTab()"
+                      [attr.aria-current]="entry.legacyId === activeTab() ? 'page' : null"
+                      (click)="selectEntry(entry)"
+                    >
+                      <oc-icon [name]="entry.icon" />
+                      <span>{{ entry.label }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @empty {
+              <p class="settings-menu__empty" role="status">Aucun réglage trouvé</p>
+            }
+          </div>
+        </nav>
+
+        <div class="settings-v2__main">
+          @if (activeEntry(); as entry) {
+            <header class="settings-section-header">
+              <h2>{{ entry.label }}</h2>
+              <p>{{ entry.description }}</p>
+            </header>
+          }
+          <ng-container [ngTemplateOutlet]="sectionContent" />
+        </div>
+      </div>
+    } @else {
+    <oc-page-header
+      title="Paramètres"
+      description="Gérez votre profil, vos lieux d'exercice et vos préférences."
+    />
+
+    <div class="settings-page__navigation">
+      <oc-tabs
+        label="Sections des paramètres"
+        [tabs]="tabs()"
+        [selected]="activeTab()"
+        (selectedChange)="onTabChange($event)"
+      />
+    </div>
+
+      <ng-container [ngTemplateOutlet]="sectionContent" />
+    }
+  </div>
+
+  <app-availability-rule-dialog
+    [open]="ruleDialogOpen()"
+    [rule]="editingRule()"
+    [day]="editingDay()"
+    contextLabel="Planning du médecin — tous les cabinets"
+    [saving]="ruleSaving()"
+    [saveError]="scheduleError()"
+    (openChange)="onRuleDialogClose()"
+    (saved)="onRuleSaved($event)"
+  />
+
+  <app-bulk-schedule-editor
+    [open]="bulkEditorOpen()"
+    [mode]="bulkEditorMode()"
+    [initialDays]="bulkEditorDays()"
+    [sourceRule]="copySourceRule()"
+    [saving]="ruleSaving()"
+    [saveError]="scheduleError()"
+    (dismissed)="closeBulkEditor()"
+    (saved)="onBulkScheduleSaved($event)"
+  />
+
+  <app-secretary-toast [message]="toaster.message()" />
+
+  <oc-confirm-dialog
+    [open]="deleteRuleConfirmOpen()"
+    title="Marquer ce jour comme fermé"
+    [message]="
+      'Marquer le ' +
+      (ruleToDelete() ? getDayLabel(ruleToDelete()!.dayOfWeek) : '') +
+      ' comme fermé ? Les rendez-vous existants restent inchangés.'
+    "
+    confirmLabel="Marquer comme fermé"
+    cancelLabel="Annuler"
+    [destructive]="true"
+    (confirm)="confirmDeleteRule()"
+    (cancelled)="cancelDeleteRule()"
+  />
+</main>

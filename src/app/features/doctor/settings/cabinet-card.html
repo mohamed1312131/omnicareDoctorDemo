@@ -1,0 +1,50 @@
+<app-settings-card [title]="location().name">
+  <span settingsCardNote class="cabinet-card__badges" aria-label="Statut du cabinet">
+    @if (location().primary) {
+      <oc-status-badge status="confirmed" customLabel="Principal" />
+    }
+    <oc-status-badge
+      [status]="location().active ? 'completed' : 'draft'"
+      [customLabel]="location().active ? 'Actif' : 'Inactif'"
+    />
+  </span>
+  <app-settings-more-menu
+    settingsCardAction
+    [label]="'Plus d’actions pour ' + location().name"
+    [items]="menuItems"
+    (chosen)="$event === 'edit' ? editRequested.emit(location()) : deleteRequested.emit(location())"
+  />
+
+  <app-setting-row label="Adresse">
+    <span class="cabinet-card__value"
+      >{{ location().address }}<br />{{ location().city }}, {{ location().governorate }}</span
+    >
+  </app-setting-row>
+  @if (location().publicPhone) {
+    <app-setting-row label="Téléphone public">
+      <span class="cabinet-card__value">{{ location().publicPhone }}</span>
+    </app-setting-row>
+  }
+  <app-setting-row label="Accessibilité">
+    <span class="cabinet-card__value">
+      {{
+        location().wheelchairAccessible
+          ? 'Accessible aux personnes à mobilité réduite'
+          : 'Accessibilité PMR non indiquée'
+      }}
+    </span>
+  </app-setting-row>
+  @if (location().patientInstructions) {
+    <app-setting-row label="Instructions pour les patients" [wide]="true">
+      <p class="cabinet-card__instructions">{{ location().patientInstructions }}</p>
+    </app-setting-row>
+  }
+
+  <app-cabinet-gallery
+    class="cabinet-card__gallery"
+    [locationId]="location().id"
+    [locationName]="location().name"
+    [media]="location().gallery"
+    (mediaChange)="galleryChange.emit($event)"
+  />
+</app-settings-card>

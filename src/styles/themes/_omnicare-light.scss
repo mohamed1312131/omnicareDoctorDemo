@@ -1,0 +1,92 @@
+@use '../settings/brand-source' as brand;
+@use '../settings/colors' as color;
+
+:root {
+  color-scheme: light;
+  --oc-color-brand-primary: var(--oc-primary);
+  --oc-color-brand-primary-hover: var(--oc-primary-dark);
+  --oc-color-brand-primary-active: var(--oc-primary-dark);
+  --oc-color-brand-secondary: #{brand.$oc-brand-secondary};
+  --oc-color-brand-accent: #{brand.$oc-brand-accent};
+  --oc-color-surface-app: var(--oc-bg);
+  --oc-color-surface-sidebar: #{color.$oc-white};
+  --oc-color-surface-page: var(--oc-bg);
+  --oc-color-surface-card: var(--oc-surface);
+  --oc-color-surface-subtle: var(--oc-grey-50);
+  --oc-color-surface-hover: var(--oc-grey-100);
+  --oc-color-surface-selected: var(--oc-primary-tint);
+  --oc-color-surface-disabled: #{color.$oc-slate-100};
+  --oc-color-surface-overlay: #{color.$oc-overlay};
+  --oc-color-text-primary: var(--oc-text-strong);
+  --oc-color-text-secondary: var(--oc-text);
+  --oc-color-text-muted: var(--oc-text-muted);
+  --oc-color-text-inverse: #{color.$oc-white};
+  --oc-color-text-disabled: #{color.$oc-slate-300};
+  --oc-color-text-link: var(--oc-primary-dark);
+  --oc-color-border-subtle: #{color.$oc-slate-100};
+  --oc-color-border-default: var(--oc-border);
+  --oc-color-border-strong: #{color.$oc-slate-300};
+  // A neutral focus ring preserves 3:1 non-text contrast on white surfaces.
+  --oc-color-border-focus: #{color.$oc-slate-900};
+  // ADR-014: retiring. Blue has no status meaning; each use is remapped to a tone during the
+  // page slices (in progress → live, en préparation → attention, …), then this token is removed.
+  --oc-color-information: #{color.$oc-blue};
+  --oc-color-information-surface: #{color.$oc-blue-surface};
+  // ADR-014 colour roles: the status tokens alias the tone tokens (tokens.scss).
+  --oc-color-success: var(--oc-tone-positive-text);
+  --oc-color-success-surface: var(--oc-tone-positive-tint);
+  --oc-color-warning: var(--oc-tone-attention-text);
+  --oc-color-warning-surface: var(--oc-tone-attention-tint);
+  --oc-color-critical: var(--oc-tone-danger-text);
+  --oc-color-critical-surface: var(--oc-tone-danger-tint);
+  --oc-color-neutral: #{color.$oc-neutral};
+  --oc-color-neutral-surface: var(--oc-grey-tint);
+  // Violet is « live » only (ADR-014); clinic uses of « coordination » are reviewed in the clinic slice.
+  --oc-color-coordination: var(--oc-tone-live-text);
+  --oc-color-coordination-surface: var(--oc-tone-live-tint);
+
+  // Tokens that feature code used without a definition (they rendered transparent or inherited).
+  // Defined as aliases so those elements show; the page slices replace them with the canonical names.
+  --oc-color-surface: var(--oc-color-surface-card);
+  --oc-color-surface-default: var(--oc-color-surface-card);
+  --oc-color-surface-muted: var(--oc-color-surface-subtle);
+  --oc-color-primary: var(--oc-tone-positive-text);
+  --oc-color-primary-subtle: var(--oc-tone-positive-tint);
+  --oc-color-accent-subtle: var(--oc-tone-positive-tint);
+  --oc-color-success-subtle: var(--oc-tone-positive-tint);
+  --oc-color-error: var(--oc-tone-danger-text);
+  --oc-color-error-subtle: var(--oc-tone-danger-tint);
+  --oc-color-info: var(--oc-tone-neutral-text);
+  --oc-color-text-danger: var(--oc-tone-danger-text);
+  --oc-color-inverse-border: #{color.$oc-inverse-border};
+  --oc-color-inverse-subtle: #{color.$oc-inverse-subtle};
+  --oc-color-inverse-selected: #{color.$oc-inverse-selected};
+  --oc-color-inverse-divider: #{color.$oc-inverse-divider};
+
+  // Spartan/Tailwind bridge. These variables deliberately alias OmniCare semantic
+  // tokens; they are not a second palette and must not be consumed by feature code.
+  --background: var(--oc-color-surface-page);
+  --foreground: var(--oc-color-text-primary);
+  --card: var(--oc-color-surface-card);
+  --card-foreground: var(--oc-color-text-primary);
+  --popover: var(--oc-color-surface-card);
+  --popover-foreground: var(--oc-color-text-primary);
+  --primary: var(--oc-color-brand-primary);
+  // The provisional primary green is too light for inverse text at AA; use
+  // the existing primary text token for the private Helm compatibility layer.
+  --primary-foreground: var(--oc-color-text-primary);
+  --secondary: var(--oc-color-surface-subtle);
+  --secondary-foreground: var(--oc-color-text-primary);
+  --muted: var(--oc-color-surface-subtle);
+  --muted-foreground: var(--oc-color-text-muted);
+  --accent: var(--oc-color-surface-selected);
+  --accent-foreground: var(--oc-color-text-primary);
+  --destructive: var(--oc-color-critical);
+  --destructive-foreground: var(--oc-color-text-inverse);
+  --border: var(--oc-color-border-default);
+  --input: var(--oc-color-border-strong);
+  --ring: var(--oc-color-border-focus);
+  --radius: var(--oc-radius-md);
+  --font-sans: var(--oc-font-family);
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}

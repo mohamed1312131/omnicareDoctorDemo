@@ -1,0 +1,8 @@
+:root {
+  // --oc-font-family is defined in styles/tokens.scss.
+  --oc-font-size-body: var(--oc-text-body-size);
+  --oc-line-height-body: var(--oc-text-body-line-height);
+  --oc-font-weight-medium: 500;
+  --oc-font-weight-semibold: 600;
+  --oc-font-weight-strong: 700;
+}

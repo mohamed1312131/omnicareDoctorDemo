@@ -1,0 +1,7 @@
+// ADR-013: cards that sit on the page have no shadow (hairline border only). Shadows are kept
+// for layers that float above the page (floating, overlay) and for small controls (--oc-shadow-sm).
+:root {
+  --oc-shadow-card: none;
+  --oc-shadow-floating: var(--oc-shadow-md);
+  --oc-shadow-overlay: 0 24px 64px rgb(23 35 31 / 20%);
+}

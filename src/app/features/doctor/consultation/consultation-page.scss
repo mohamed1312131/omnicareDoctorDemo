@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.consultation {
+  display: grid;
+  gap: var(--oc-space-4);
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.consultation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: start;
+  gap: var(--oc-space-4);
+}
+
+.consultation-main,
+.consultation-aside {
+  display: grid;
+  min-width: 0;
+  gap: var(--oc-space-4);
+}
+
+.consultation-aside {
+  position: sticky;
+  inset-block-start: var(--oc-space-4);
+}
+
+.consultation-banner {
+  border-radius: var(--oc-radius-md);
+}
+
+.consultation-state {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: var(--oc-space-6);
+  border: 1px solid var(--oc-color-border-default);
+  border-radius: var(--oc-radius-lg);
+  background: var(--oc-color-surface-card);
+  box-shadow: var(--oc-shadow-card);
+}
+
+.consultation-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--oc-space-4);
+}
+
+.consultation-link {
+  color: var(--oc-primary-dark);
+  font-weight: var(--oc-font-weight-semibold);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.c-field--date {
+  max-width: 260px;
+}
+
+/* G-1 D4: the chosen follow-up slot (« jeu. 13 nov. à 10:20 · Cabinet »). */
+.c-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--oc-space-3);
+}
+
+.c-slot__text {
+  color: var(--oc-ink);
+  font-weight: var(--oc-font-weight-strong);
+}
+
+.consultation-follow-up {
+  margin: 0 0 var(--oc-space-3);
+  color: var(--oc-ink);
+  font-weight: var(--oc-font-weight-strong);
+}
+
+.consultation-follow-up__taken {
+  display: grid;
+  gap: var(--oc-space-2);
+  justify-items: start;
+  margin-bottom: var(--oc-space-3);
+  background: var(--oc-amber-tint);
+  color: var(--oc-amber-dark);
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .consultation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consultation-aside {
+    position: static;
+  }
+}
+
+// G-1 D5: the signed documents shown right after « Terminer ».
+.consultation-documents {
+  width: 100%;
+  margin-top: var(--oc-space-4);
+  text-align: left;
+
+  h3 { margin: 0 0 var(--oc-space-2); }
+}

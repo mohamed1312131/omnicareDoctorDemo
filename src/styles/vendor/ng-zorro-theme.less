@@ -1,0 +1,149 @@
+// Controlled duplication of provisional brand values from _brand-source.scss.
+// NG-ZORRO's compile-time Less theme cannot consume runtime CSS custom properties.
+@root-entry-name: default;
+
+// Keep the production baseline lean: include NG-ZORRO's core plus only the
+// components currently imported by OmniCare. Add a component stylesheet here
+// when its Angular module is introduced, WITH its patch.less when it has one:
+// `index.less` alone is the raw ant-design CSS, and NG-ZORRO's `patch.less` holds
+// the overrides its components depend on (e.g. select and date-picker dropdowns are
+// `top: -9999px` until the patch repositions them under the CDK overlay).
+@import '../../../node_modules/ng-zorro-antd/style/entry.less';
+@import '../../../node_modules/ng-zorro-antd/alert/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/alert/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/button/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/checkbox/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/checkbox/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/date-picker/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/date-picker/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/drawer/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/drawer/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/empty/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/empty/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/icon/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/input/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/input/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/pagination/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/pagination/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/radio/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/radio/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/select/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/select/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/segmented/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/skeleton/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/spin/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/spin/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/table/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/table/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/tooltip/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/tooltip/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/tabs/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/tabs/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/card/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/card/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/modal/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/timeline/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/tag/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/tag/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/badge/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/badge/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/divider/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/divider/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/switch/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/switch/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/form/style/index.less';
+@import '../../../node_modules/ng-zorro-antd/form/style/patch.less';
+@import '../../../node_modules/ng-zorro-antd/time-picker/style/index.less';
+
+// Mirrors src/styles/tokens.scss. NG-ZORRO's compile-time Less theme cannot read CSS
+// custom properties, so these values are duplicated deliberately; keep them in sync.
+@primary-color: #1FBF9A;          // --oc-primary
+@primary-color-hover: #0F6F73;    // --oc-primary-dark
+@link-color: #0F6F73;             // --oc-primary-dark (AA on white)
+@link-hover-color: #1FBF9A;
+@link-active-color: #0F6F73;
+@info-color: #0F6F73;             // never Ant blue
+@processing-color: #1FBF9A;
+@success-color: #1FBF9A;
+@warning-color: #F59E0B;          // --oc-amber
+@error-color: #EF4444;            // --oc-error
+@highlight-color: #EF4444;
+@font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+@font-size-base: 14px;
+@line-height-base: 1.4286;
+@border-radius-base: 10px;        // --oc-radius-md
+@border-radius-sm: 6px;           // --oc-radius-sm
+@height-base: 36px;
+@height-lg: 44px;
+@height-sm: 28px;
+@outline-color: #1FBF9A;          // focus ring
+@outline-width: 2px;
+@outline-fade: 25%;
+@text-color: #34463f;             // --oc-text
+@heading-color: #17231f;          // --oc-text-strong
+@text-color-secondary: #5f6d68;   // --oc-text-muted
+@border-color-base: #ced4da;      // --oc-grey-300
+@border-color-split: #e3e8e6;     // --oc-border
+@background-color-light: #f7f9f8; // --oc-grey-50
+@component-background: #ffffff;   // --oc-surface
+@body-background: #ffffff;        // --oc-bg (ADR-013: white page)
+@item-hover-bg: #f1f4f3;          // --oc-grey-100
+@item-active-bg: #e6f8f3;         // --oc-primary-tint
+@select-item-selected-bg: #e6f8f3;
+@picker-basic-cell-hover-with-range-color: #e6f8f3;
+// ADR-014: tables have a white header with muted labels, grey hover, positive-tint selection;
+// default tags are outlined (white), never grey-filled.
+@table-header-bg: #ffffff;           // --oc-color-surface-card
+@table-header-color: #5f6d68;        // --oc-color-text-muted
+@table-row-hover-bg: #f1f4f3;        // --oc-color-surface-hover
+@table-selected-row-bg: #e6f8f3;     // --oc-tone-positive-tint
+@table-selected-row-hover-bg: #e6f8f3;
+@tag-default-bg: #ffffff;            // --oc-tone-neutral-tint
+@tag-default-color: #34463f;         // --oc-tone-neutral-text
+@segmented-selected-bg: #ffffff;
+// Segmented controls (docs/ui-guidelines.md §8 rule 6, ADR-013): #F1F4F3 track, white selected
+// item with a soft shadow and 700 weight, secondary/strong text (--oc-grey-100, --oc-ink-secondary,
+// --oc-ink).
+@segmented-bg: #f1f4f3;
+@segmented-hover-bg: #f1f4f3;
+@segmented-label-color: #4a5562;
+@segmented-label-hover-color: #16202a;
+@tooltip-bg: #17231f;
+
+// ── Segmented control: rule 6 of the clinical visual language (G-1 P2e) ──
+.ant-segmented {
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.ant-segmented-item,
+.ant-segmented-thumb {
+  border-radius: 9px;
+}
+
+.ant-segmented-item-label {
+  min-height: 32px;
+  padding: 0 14px;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.ant-segmented-item-selected,
+.ant-segmented-thumb {
+  box-shadow: 0 1px 2px rgba(16, 32, 42, 0.08), 0 1px 1px rgba(16, 32, 42, 0.04);
+}
+
+.ant-segmented-item-selected {
+  color: #16202a;
+  font-weight: 700;
+
+  .ant-segmented-item-label {
+    font-weight: 700;
+  }
+}
+
+.ant-segmented:focus-visible,
+.ant-segmented:has(.ant-segmented-item-input:focus-visible) {
+  outline: 2px solid #17231f;
+  outline-offset: 2px;
+}

@@ -1,0 +1,432 @@
+<section class="professional-profile" aria-label="Profil public">
+  @if (profile()) {
+    <form class="professional-profile__form" (ngSubmit)="save()">
+      @if (authError(); as message) {
+        <div class="professional-profile__notice professional-profile__notice--danger" role="alert">
+          <p>{{ message }}</p>
+          <oc-button variant="secondary" size="small" (click)="reAuthenticate()">
+            Se reconnecter
+          </oc-button>
+        </div>
+      }
+
+      @if (saveError(); as message) {
+        <div class="professional-profile__notice professional-profile__notice--danger" role="alert">
+          <p>{{ message }}</p>
+          @if (conflict()) {
+            <oc-button
+              variant="secondary"
+              size="small"
+              [loading]="loading()"
+              (click)="reloadServerProfile()"
+            >
+              Recharger les données
+            </oc-button>
+          }
+        </div>
+      }
+
+      @if (saved(); as message) {
+        <p class="professional-profile__notice professional-profile__notice--success" role="status">
+          {{ message }}
+        </p>
+      }
+
+      <app-settings-card title="Identité">
+        <oc-status-badge settingsCardAction status="confirmed" customLabel="Identité OmniCare" />
+        <app-setting-row label="Photo">
+          <div class="professional-profile__avatar" aria-hidden="true">
+            @if (profile()!.photoUrl && !avatarFailed()) {
+              <img [src]="profile()!.photoUrl!" alt="" (error)="avatarFailed.set(true)" />
+            } @else {
+              <oc-avatar [name]="identityName()" size="large" />
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          label="Nom"
+          help="Le nom et la photo sont gérés depuis votre identité OmniCare et ne sont pas modifiables ici."
+        >
+          <div class="professional-profile__identity-name">
+            <strong>{{ identityName() }}</strong>
+            @if (identityLegalName() !== identityName()) {
+              <span class="professional-profile__legal-name">{{ identityLegalName() }}</span>
+            }
+          </div>
+        </app-setting-row>
+      </app-settings-card>
+
+      <app-settings-card title="Informations professionnelles">
+        <app-setting-row label="Spécialité" labelFor="pp-specialty">
+          <div class="professional-profile__control">
+            <input
+              id="pp-specialty"
+              class="professional-profile__input"
+              type="text"
+              name="pp-specialty"
+              maxlength="100"
+              autocomplete="organization-title"
+              placeholder="Ex. Cardiologie"
+              [attr.aria-invalid]="fieldErrors().specialty ? 'true' : null"
+              [attr.aria-describedby]="fieldErrors().specialty ? 'pp-specialty-error' : null"
+              [ngModel]="draft().specialty"
+              (ngModelChange)="updateScalar('specialty', $event)"
+            />
+            @if (fieldErrors().specialty; as message) {
+              <p class="professional-profile__error" id="pp-specialty-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+
+        <app-setting-row
+          label="Tarif de consultation"
+          labelFor="pp-price"
+          help="Montant en dinars tunisiens (TND)."
+          helpId="pp-price-hint"
+        >
+          <div class="professional-profile__control">
+            <div class="professional-profile__input-affix">
+              <input
+                id="pp-price"
+                class="professional-profile__input professional-profile__input--affixed"
+                type="text"
+                name="pp-price"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="60"
+                [attr.aria-invalid]="fieldErrors().consultationPriceTnd ? 'true' : null"
+                [attr.aria-describedby]="
+                  fieldErrors().consultationPriceTnd
+                    ? 'pp-price-hint pp-price-error'
+                    : 'pp-price-hint'
+                "
+                [ngModel]="draft().consultationPriceTnd"
+                (ngModelChange)="updateScalar('consultationPriceTnd', $event)"
+              />
+              <span aria-hidden="true">TND</span>
+            </div>
+            @if (fieldErrors().consultationPriceTnd; as message) {
+              <p class="professional-profile__error" id="pp-price-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+
+        <app-setting-row label="Années d’expérience" labelFor="pp-experience">
+          <div class="professional-profile__control">
+            <input
+              id="pp-experience"
+              class="professional-profile__input"
+              type="text"
+              name="pp-experience"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Ex. 12"
+              [attr.aria-invalid]="fieldErrors().experienceYears ? 'true' : null"
+              [attr.aria-describedby]="fieldErrors().experienceYears ? 'pp-experience-error' : null"
+              [ngModel]="draft().experienceYears"
+              (ngModelChange)="updateScalar('experienceYears', $event)"
+            />
+            @if (fieldErrors().experienceYears; as message) {
+              <p class="professional-profile__error" id="pp-experience-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+
+        <app-setting-row
+          [wide]="true"
+          label="Présentation professionnelle"
+          labelFor="pp-biography"
+          help="Rédigez une présentation claire et concise. 5 000 caractères maximum."
+          helpId="pp-biography-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-textarea
+              controlId="pp-biography"
+              name="pp-biography"
+              [rows]="5"
+              [maxLength]="5000"
+              [showCount]="true"
+              [invalid]="fieldErrors().biography !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().biography
+                  ? 'pp-biography-hint pp-biography-error'
+                  : 'pp-biography-hint'
+              "
+              placeholder="Décrivez votre parcours, vos domaines d’intérêt et votre approche des soins…"
+              [ngModel]="draft().biography"
+              (ngModelChange)="updateScalar('biography', $event)"
+            />
+            @if (fieldErrors().biography; as message) {
+              <p class="professional-profile__error" id="pp-biography-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+      </app-settings-card>
+
+      <app-settings-card title="Prise de rendez-vous">
+        <app-setting-row
+          label="Nouveaux patients acceptés"
+          labelId="pp-accepting-label"
+          help="Autorisez les nouvelles demandes de consultation."
+          helpId="pp-accepting-description"
+        >
+          <oc-switch
+            controlId="pp-accepting"
+            labelledBy="pp-accepting-label"
+            describedBy="pp-accepting-description"
+            [checked]="draft().acceptingNewPatients"
+            (checkedChange)="updateBoolean($event)"
+          />
+        </app-setting-row>
+      </app-settings-card>
+
+      <app-settings-card title="Expertise & prise en charge">
+        <div id="profile-expertise-guidance" class="professional-profile__tag-guidance">
+          <span aria-hidden="true"><oc-icon name="info" /></span>
+          <p>
+            Saisissez une valeur puis appuyez sur Entrée. Vous pouvez aussi coller une liste séparée
+            par des virgules.
+          </p>
+        </div>
+        <app-setting-row
+          [wide]="true"
+          label="Sous-spécialités"
+          labelFor="pp-list-sub-specialties"
+          help="Vos spécialisations complémentaires."
+          helpId="pp-list-sub-specialties-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-sub-specialties"
+              name="pp-list-sub-specialties"
+              tone="emerald"
+              placeholder="Ajouter une sous-spécialité"
+              [invalid]="fieldErrors().subSpecialties !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().subSpecialties
+                  ? 'profile-expertise-guidance pp-list-sub-specialties-hint pp-list-sub-specialties-error'
+                  : 'profile-expertise-guidance pp-list-sub-specialties-hint'
+              "
+              [ngModel]="draft().subSpecialties"
+              (ngModelChange)="updateList('subSpecialties', $event)"
+            />
+            @if (fieldErrors().subSpecialties; as message) {
+              <p class="professional-profile__error" id="pp-list-sub-specialties-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          [wide]="true"
+          label="Langues"
+          labelFor="pp-list-languages"
+          help="Langues utilisées en consultation."
+          helpId="pp-list-languages-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-languages"
+              name="pp-list-languages"
+              tone="teal"
+              placeholder="Ajouter une langue"
+              [invalid]="fieldErrors().languages !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().languages
+                  ? 'profile-expertise-guidance pp-list-languages-hint pp-list-languages-error'
+                  : 'profile-expertise-guidance pp-list-languages-hint'
+              "
+              [ngModel]="draft().languages"
+              (ngModelChange)="updateList('languages', $event)"
+            />
+            @if (fieldErrors().languages; as message) {
+              <p class="professional-profile__error" id="pp-list-languages-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          [wide]="true"
+          label="Domaines de soins"
+          labelFor="pp-list-areas"
+          help="Pathologies ou parcours de soins suivis."
+          helpId="pp-list-areas-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-areas"
+              name="pp-list-areas"
+              tone="emerald"
+              placeholder="Ajouter un domaine de soins"
+              [invalid]="fieldErrors().areasOfCare !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().areasOfCare
+                  ? 'profile-expertise-guidance pp-list-areas-hint pp-list-areas-error'
+                  : 'profile-expertise-guidance pp-list-areas-hint'
+              "
+              [ngModel]="draft().areasOfCare"
+              (ngModelChange)="updateList('areasOfCare', $event)"
+            />
+            @if (fieldErrors().areasOfCare; as message) {
+              <p class="professional-profile__error" id="pp-list-areas-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          [wide]="true"
+          label="Expertises"
+          labelFor="pp-list-expertise"
+          help="Techniques ou compétences distinctives."
+          helpId="pp-list-expertise-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-expertise"
+              name="pp-list-expertise"
+              tone="aqua"
+              placeholder="Ajouter une expertise"
+              [invalid]="fieldErrors().expertise !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().expertise
+                  ? 'profile-expertise-guidance pp-list-expertise-hint pp-list-expertise-error'
+                  : 'profile-expertise-guidance pp-list-expertise-hint'
+              "
+              [ngModel]="draft().expertise"
+              (ngModelChange)="updateList('expertise', $event)"
+            />
+            @if (fieldErrors().expertise; as message) {
+              <p class="professional-profile__error" id="pp-list-expertise-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          [wide]="true"
+          label="Motifs de consultation"
+          labelFor="pp-list-reasons"
+          help="Demandes fréquemment prises en charge."
+          helpId="pp-list-reasons-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-reasons"
+              name="pp-list-reasons"
+              tone="teal"
+              placeholder="Ajouter un motif"
+              [invalid]="fieldErrors().visitReasons !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().visitReasons
+                  ? 'profile-expertise-guidance pp-list-reasons-hint pp-list-reasons-error'
+                  : 'profile-expertise-guidance pp-list-reasons-hint'
+              "
+              [ngModel]="draft().visitReasons"
+              (ngModelChange)="updateList('visitReasons', $event)"
+            />
+            @if (fieldErrors().visitReasons; as message) {
+              <p class="professional-profile__error" id="pp-list-reasons-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          [wide]="true"
+          label="Tranches d’âge"
+          labelFor="pp-list-ages"
+          help="Publics que vous recevez."
+          helpId="pp-list-ages-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-ages"
+              name="pp-list-ages"
+              tone="neutral"
+              placeholder="Ajouter une tranche d’âge"
+              [invalid]="fieldErrors().patientAgeGroups !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().patientAgeGroups
+                  ? 'profile-expertise-guidance pp-list-ages-hint pp-list-ages-error'
+                  : 'profile-expertise-guidance pp-list-ages-hint'
+              "
+              [ngModel]="draft().patientAgeGroups"
+              (ngModelChange)="updateList('patientAgeGroups', $event)"
+            />
+            @if (fieldErrors().patientAgeGroups; as message) {
+              <p class="professional-profile__error" id="pp-list-ages-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+        <app-setting-row
+          [wide]="true"
+          label="Modalités de consultation"
+          labelFor="pp-list-types"
+          help="Information descriptive affichée aux patients. Ces éléments n’activent aucun service et ne modifient ni la disponibilité ni l’éligibilité aux demandes."
+          helpId="pp-list-types-hint"
+        >
+          <div class="professional-profile__control">
+            <oc-tag-input
+              controlId="pp-list-types"
+              name="pp-list-types"
+              tone="emerald"
+              placeholder="Ajouter une modalité"
+              [invalid]="fieldErrors().consultationTypes !== undefined"
+              [ariaDescribedBy]="
+                fieldErrors().consultationTypes
+                  ? 'profile-expertise-guidance pp-list-types-hint pp-list-types-error'
+                  : 'profile-expertise-guidance pp-list-types-hint'
+              "
+              [ngModel]="draft().consultationTypes"
+              (ngModelChange)="updateList('consultationTypes', $event)"
+            />
+            @if (fieldErrors().consultationTypes; as message) {
+              <p class="professional-profile__error" id="pp-list-types-error" role="alert">{{ message }}</p>
+            }
+          </div>
+        </app-setting-row>
+      </app-settings-card>
+
+      <app-settings-card title="Informations administrées">
+        <oc-status-badge settingsCardAction status="confirmed" customLabel="Géré par OmniCare" />
+        <p class="professional-profile__managed-note">
+          Pour corriger une information administrée, contactez l’équipe OmniCare.
+        </p>
+        @for (field of managedFields; track field.key) {
+          <app-setting-row [label]="field.label">
+            <span class="professional-profile__value">{{ managedValue(field.key) }}</span>
+          </app-setting-row>
+        }
+      </app-settings-card>
+
+      <div class="professional-profile__form-actions">
+        <p>Les formations et certifications se gèrent séparément ci-dessous.</p>
+        <oc-button variant="primary" type="submit" [loading]="saving()" [disabled]="conflict()">
+          Enregistrer le profil
+        </oc-button>
+      </div>
+    </form>
+
+    <app-professional-qualifications-section />
+  } @else if (loading()) {
+    <div
+      class="professional-profile__loading"
+      role="status"
+      aria-label="Chargement du profil professionnel"
+    >
+      <article class="professional-profile__identity-skeleton" aria-hidden="true">
+        <oc-skeleton variant="circle" />
+        <div>
+          <oc-skeleton />
+          <oc-skeleton />
+        </div>
+      </article>
+      @for (item of [1, 2, 3]; track item) {
+        <oc-skeleton variant="block" />
+      }
+    </div>
+  } @else if (authError(); as message) {
+    <div class="professional-profile__notice professional-profile__notice--danger" role="alert">
+      <p>{{ message }}</p>
+      <oc-button variant="secondary" size="small" (click)="reAuthenticate()">
+        Se reconnecter
+      </oc-button>
+    </div>
+  } @else if (loadError(); as message) {
+    <oc-empty-state icon="warning" title="Profil indisponible" [description]="message">
+      <oc-button variant="secondary" (click)="loadProfile()">Réessayer</oc-button>
+    </oc-empty-state>
+  }
+</section>

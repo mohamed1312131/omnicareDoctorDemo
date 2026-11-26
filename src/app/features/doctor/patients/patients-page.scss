@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host(.patients-page--production) {
+  contain: paint;
+  overflow-x: hidden;
+}

@@ -1,0 +1,68 @@
+<section class="panel upload-card" aria-labelledby="form-units-title" data-testid="form-units-card">
+  <h2 id="form-units-title">Unités et voies par forme</h2>
+  <p class="meta">Pour chaque forme (comprimé, sirop…), l’unité de dose et la voie proposées par défaut au médecin, qui peut toujours les changer. Colonnes du fichier : form_key, default_dose_unit, default_route. Une unité ou une voie vide laisse le choix au médecin.</p>
+  <form class="upload-form" (submit)="onFormSubmit($event)" novalidate data-testid="form-units-form">
+    <nz-upload
+      nzType="drag"
+      [nzMultiple]="false"
+      [nzShowUploadList]="false"
+      [nzAccept]="accept"
+      [nzBeforeUpload]="beforeUpload"
+      [nzDisabled]="sending()"
+    >
+      <p class="upload-form__drop-icon"><nz-icon nzType="inbox" /></p>
+      @if (pickedFile(); as file) {
+        <p class="upload-form__drop-text" data-testid="form-units-picked">{{ file.name }}</p>
+        <p class="upload-form__drop-hint">Cliquez ou déposez un autre fichier pour le remplacer</p>
+      } @else {
+        <p class="upload-form__drop-text">Cliquez ou déposez le fichier des formes ici</p>
+        <p class="upload-form__drop-hint">Excel (.xlsx) ou CSV (UTF-8) · 5 Mo maximum</p>
+      }
+    </nz-upload>
+    <div class="field">
+      <label for="form-units-validated-by">Vérifié par</label>
+      <input id="form-units-validated-by" autocomplete="off" [formControl]="validatedBy" [attr.maxlength]="validatorMax"
+        placeholder="Ex. Dr Amel Ben Salah"
+        [attr.aria-invalid]="touched() && validatorMessage() ? true : null"
+        aria-describedby="form-units-validated-by-hint" data-testid="form-units-validated-by" />
+      @if (touched() && validatorMessage(); as message) { <p class="field-error" data-testid="form-units-validator-error">{{ message }}</p> }
+      <p class="meta" id="form-units-validated-by-hint">Nom du médecin qui a vérifié le fichier. Avec ce nom, les unités et voies sont proposées aux médecins ; sans nom, elles sont enregistrées mais restent masquées.</p>
+    </div>
+    @if (fileError(); as message) { <p class="request-error" role="alert" data-testid="form-units-file-error">{{ message }}</p> }
+    @if (requestError(); as message) { <p class="request-error" role="alert" data-testid="form-units-error">{{ message }}</p> }
+    <div class="actions">
+      <oc-button variant="primary" type="submit" leadingIcon="upload" [loading]="sending()" data-testid="form-units-submit">Envoyer le fichier</oc-button>
+      @if (sending()) { <span class="meta" role="status">Vérification du fichier…</span> }
+    </div>
+  </form>
+
+  @if (result(); as saved) {
+    <div class="form-units-result" role="status" data-testid="form-units-result">
+      <p class="draft-card__summary" data-testid="form-units-summary">{{ summary(saved) }}</p>
+      @if (saved.validated) {
+        <p class="meta" data-testid="form-units-visible">Enregistré et vérifié : les médecins reçoivent ces unités et voies par défaut.</p>
+      } @else {
+        <p class="meta" data-testid="form-units-hidden">Enregistré mais masqué aux médecins : renvoyez le fichier avec « Vérifié par » pour les rendre visibles.</p>
+      }
+    </div>
+  }
+
+  @if (report(); as failed) {
+    <div class="form-units-report" data-testid="form-units-report">
+      <p class="report-title" role="alert" data-testid="form-units-report-title">{{ reportTitle(failed) }}</p>
+      @if (failed.lines.length) {
+        <div class="table-scroll">
+          <table data-testid="form-units-report-table"><thead><tr><th>Ligne</th><th>Colonne</th><th>Problème</th></tr></thead><tbody>
+            @for (line of failed.lines; track $index) {
+              <tr>
+                <td class="nowrap">{{ line.row }}</td>
+                <td>{{ columnLabel(line.column) }}@if (line.column && columnLabel(line.column) !== line.column) { <div class="meta code">{{ line.column }}</div> }</td>
+                <td>{{ line.message }}</td>
+              </tr>
+            }
+          </tbody></table>
+        </div>
+      }
+    </div>
+  }
+</section>
